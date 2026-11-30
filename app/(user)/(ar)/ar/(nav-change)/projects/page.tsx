@@ -1,6 +1,11 @@
 import Index from '@/app/components/Client/projects-v2/Index'
 import { getVisitorCountry } from '@/lib/visitorCountry'
 
+import { fetchPageMetadata } from "@/lib/pageMetadata";
+
+// SEO from admin (this page's SEO fields): Arabic, falling back to English
+export const generateMetadata = () => fetchPageMetadata("/api/admin/project?view=list", "ar");
+
 const page = async({ searchParams }: { searchParams: Promise<{ geo?: string | string[] }> }) => {
     const visitorCountry = await getVisitorCountry((await searchParams).geo);
 

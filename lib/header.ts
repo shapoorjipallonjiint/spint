@@ -36,7 +36,7 @@ export const DEFAULT_HEADER: HeaderData = {
                 { label: "Interior Fit-out", label_ar: "", href: "/services/interior-design" },
                 { label: "Facade", label_ar: "", href: "/services/facade" },
                 { label: "Facilities Management", label_ar: "", href: "/services/integrated-facility-management" },
-                { label: "Water", label_ar: "", href: "/services/water" },
+                { label: "Water", label_ar: "", href: "/services/water-systems" },
                 { label: "Design Studio", label_ar: "", href: "/services/design-studio" },
             ],
         },

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import { readHiddenServiceSlugs, readServiceOrder } from "@/lib/serviceVisibility";
-import { sortByServiceOrder } from "@/lib/serviceRegistry";
+import { SERVICE_SLUG_BY_TYPE, sortByServiceOrder } from "@/lib/serviceRegistry";
 
 import DesignStudio from "@/app/models/DesignStudio";
 import Engineering from "@/app/models/Engineering";
@@ -41,8 +41,10 @@ export async function GET() {
     // display order set in admin (Services > Main); unchanged when never reordered
     const serviceOrder = await readServiceOrder();
 
-    const unifiedData = collections.flatMap((items, index) =>
-      items.map((item) => ({
+    const unifiedData = collections.flatMap((items, index) => {
+      // fixed slug of this service (not the free-text `link` stored on the document)
+      const slug = SERVICE_SLUG_BY_TYPE[types[index]];
+      return items.map((item) => ({
         _id: item._id,
         pageTitle: item.pageTitle,
         title: item.title,
@@ -50,12 +52,12 @@ export async function GET() {
         description: item.description,
         homeImage:item.homeImage,
         homeImageAlt:item.homeImageAlt,
-        link:item.link,
+        link: slug,
         type: types[index],
-        slug: item.link,
-        hidden: hiddenSlugs.includes(String(item.link)),
-      }))
-    );
+        slug,
+        hidden: hiddenSlugs.includes(slug),
+      }));
+    });
 
     return NextResponse.json(
       {

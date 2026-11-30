@@ -391,6 +391,10 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
         const slug = name
             .toLowerCase()
             .trim()
+            // drop apostrophes and thousands separators instead of turning them into hyphens (SEO):
+            // "King's" -> "kings", "4,000" -> "4000"
+            .replace(/['’]/g, "")
+            .replace(/(\d),(?=\d)/g, "$1")
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/^-+|-+$/g, "");
         setValue("slug", slug);
