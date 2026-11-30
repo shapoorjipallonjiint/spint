@@ -1,4 +1,9 @@
 import Index from '@/app/components/Client/Accreditation/Index'
+
+import { fetchPageMetadata } from "@/lib/pageMetadata";
+
+// SEO from admin (this page's SEO fields): Arabic, falling back to English
+export const generateMetadata = () => fetchPageMetadata("/api/admin/accreditation", "ar");
  
 const page = async() => {
   const response = await fetch(`${process.env.BASE_URL}/api/admin/accreditation`, { next: { revalidate: 60 } });

@@ -3,6 +3,11 @@ import { getFeaturedProjectIds, isServiceHidden } from "@/lib/serviceVisibility"
 import Index from '@/app/components/Client/services/design-studio/Index'
 import React from 'react'
 
+import { fetchPageMetadata } from "@/lib/pageMetadata";
+
+// SEO from admin: Services > Design Studio > SEO
+export const generateMetadata = () => fetchPageMetadata("/api/admin/services/design-studio");
+
 const page = async() => {
     // hidden in admin (Services > Main) -> this service page is not available
     if (await isServiceHidden("design-studio")) notFound();

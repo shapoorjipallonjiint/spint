@@ -14,6 +14,7 @@ import Service from "@/app/models/Service";
 import Water from "@/app/models/Water";
 
 import { readHiddenServiceSlugs } from "@/lib/serviceVisibility";
+import { SERVICE_SLUG_BY_TYPE } from "@/lib/serviceRegistry";
 const MIN_MULTI_TOKEN_MATCH_COVERAGE = 0.75;
 const MIN_SCORE_SINGLE_TOKEN_SHORT = 100;
 const MIN_SCORE_SINGLE_TOKEN = 85;
@@ -264,7 +265,8 @@ export async function POST(req: NextRequest) {
     const hiddenServiceSlugs = await readHiddenServiceSlugs();
 
     const serviceResults = serviceCollections
-        .flatMap(({ type, items }) => items.filter((item: any) => !hiddenServiceSlugs.includes(String(item?.link))).map((item: any) => {
+        // the fixed slug of each service, not the free-text `link` stored on it (see SERVICE_SLUG_BY_TYPE)
+        .flatMap(({ type, items }) => (hiddenServiceSlugs.includes(SERVICE_SLUG_BY_TYPE[type]) ? [] : items).map((item: any) => {
             const score = scoreWeightedEntry(normalizedQuery, [
                 { value: item?.title, weight: 1.35 },
                 { value: item?.title_ar, weight: 1.35 },
@@ -281,7 +283,7 @@ export async function POST(req: NextRequest) {
                 result: {
                     type: "service",
                     serviceType: type,
-                    item,
+                    item: { ...item, link: SERVICE_SLUG_BY_TYPE[type] },
                 },
             };
         }))

@@ -3,6 +3,11 @@ import { getFeaturedProjectIds, isServiceHidden } from "@/lib/serviceVisibility"
 import Index from "@/app/components/Client/services/facade/Index";
 import React from "react";
 
+import { fetchPageMetadata } from "@/lib/pageMetadata";
+
+// SEO from admin (this page's SEO fields): Arabic, falling back to English
+export const generateMetadata = () => fetchPageMetadata("/api/admin/services/facade", "ar");
+
 const page = async () => {
     // hidden in admin (Services > Main) -> this service page is not available
     if (await isServiceHidden("facade")) notFound();

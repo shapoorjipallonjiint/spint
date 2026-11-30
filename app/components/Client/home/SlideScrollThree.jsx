@@ -31,6 +31,7 @@ import { getSuffix } from "@/helpers/getSuffix.ts";
 import useIsPreferredLanguageArabic from "@/lib/getPreferredLanguage";
 import { useApplyLang } from "@/lib/applyLang";
 import { slugify } from "@/lib/slugify";
+import { serviceHref, serviceUrlSegment } from "@/lib/serviceRegistry";
 import SocialIcons from "@/app/components/common/SocialIcons";
 import { DEFAULT_FOOTER } from "@/lib/footer";
 import StatSuffix from "@/app/components/common/StatSuffix";
@@ -2478,7 +2479,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                                         ref={(el) => (textItemsRef.current[index] = el)}
                                                     >
                                                         <LangLink
-                                                            href={isDesktop ? `services/${service.link}` : "#"}
+                                                            href={isDesktop ? `services/${serviceUrlSegment(service.link)}` : "#"}
                                                             onClick={() => handleServiceClick()}
                                                         >
                                                             <p
@@ -2715,7 +2716,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                     </div>
 
                                     <LangLink
-                                        href={`/services/${activeService?.link}`}
+                                        href={serviceHref(activeService?.link)}
                                         onClick={() => handleServiceClick()}
                                     >
                                         <h3 className="text-[20px] lg:text-29 leading-[1.344827586206897] font-light text-black lg:text-white">
@@ -2727,7 +2728,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                             }`}
                                         ref={srvsArrw}
                                     >
-                                        <LangLink href={`/services/${activeService?.link}`} className="group">
+                                        <LangLink href={serviceHref(activeService?.link)} className="group">
                                             {/* same arrow as "View All Projects" on mobile */}
                                             <Image
                                                 src="../assets/images/icons/arrow-right.svg"
@@ -2754,7 +2755,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                     </motion.p>
                                 </div>
                             </div>
-                            <LangLink href={`/services/${activeService?.link}`}>
+                            <LangLink href={serviceHref(activeService?.link)}>
                                 <div
                                     className={`hidden lg:block absolute bottom-10 cursor-pointer 3xl:bottom-[50px] z-10 ${isArabic ? "right-[45px] 3xl:right-[58px]" : "left-[45px] 3xl:left-[58px]"
                                         }`}
