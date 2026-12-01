@@ -81,7 +81,8 @@ useEffect(() => {
     return (
         <div className="w-full">
             {/* ================= TABS ================= */}
-            <div className="max-w-[1345px]">
+            {/* <div className="max-w-[1345px]"> */}
+            <div className="max-w-[1400px]">
                 <div
                     ref={tabsContainerRef}
                     className={`flex flex-col md:flex-row ${
@@ -187,7 +188,7 @@ useEffect(() => {
                                 initial={{ opacity: 0.6, scale: 0.98 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 transition={{ duration: 0.4, ease: "easeOut", delay: 0.8 }}
-                                className="w-full"
+                                className="w-full h-full"
                             >
                                 <TabImages
                                     isArabic={isArabic}
@@ -195,7 +196,7 @@ useEffect(() => {
                                     tab={activeTab}
                                     width={900}
                                     height={700}
-                                    className="w-full h-full max-h-[445px] object-cover"
+                                    className="w-full h-full  object-cover"
                                 />
                             </motion.div>
 
