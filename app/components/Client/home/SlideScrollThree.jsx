@@ -1452,7 +1452,8 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
         return () => clearTimeout(timer);
     }, [displayedIndex]);
 
-    // Desktop sectors wheel: the 8 rows stay in place (no layout shift, nothing crosses the icon circle); on every
+    // Desktop sectors wheel: every sector gets a row (up to 11: 5 above the selected one, 5 below), so the whole list is
+    // visible without rotating it into view. The rows stay in place (no layout shift, nothing crosses the icon circle); on every
     // step of the rotation only the names roll: the old one slides out and the next one slides in. `virtual` is an
     // unwrapped index (+1 / -1 per step) used as the name's key, `dir` is the direction of the last step.
     const sectorWheelRef = useRef({ virtual: activeIndex, active: activeIndex, dir: 1 });
@@ -1468,20 +1469,23 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
         };
     }
     const sectorRollDir = sectorWheelRef.current.dir;
-    const sectorWheel = Array.from({ length: sectors.length ? 8 : 0 }, (_, i) => {
-        const position = i - 3; // 3 above, center, 4 below (same window as getVisibleSectors)
+    const SECTOR_ROWS = Math.min(sectors.length, 11);
+    const SECTOR_ABOVE = Math.floor((SECTOR_ROWS - 1) / 2); // rows above the centre; the rest go below
+    const sectorWheel = Array.from({ length: SECTOR_ROWS }, (_, i) => {
+        const position = i - SECTOR_ABOVE;
         const virtual = sectorWheelRef.current.virtual + position;
         const index = ((virtual % sectors.length) + sectors.length) % sectors.length;
         return { ...sectors[index], originalIndex: index, position, virtual };
     });
-    // row opacity by distance from the center (same values the list had: -3..4)
-    const SECTOR_ROW_OPACITY = { "-3": 0.4, "-2": 0.5, "-1": 0.75, 0: 1, 1: 0.8, 2: 0.6, 3: 0.4, 4: 0.2 };
+    // row opacity by distance from the centre; the outermost rows stay readable (all sectors are meant to be seen)
+    const sectorRowOpacity = (position) =>
+        Math.abs(position) > SECTOR_ROWS ? 0 : position === 0 ? 1 : Math.max(0.35, 1 - 0.13 * Math.abs(position));
     // Wheel motion: on each step every name travels to its neighbour row (position + size), so the name leaving row k
     // and the same name arriving in row k-1 follow the exact same path and read as one name moving; only the names
     // leaving / entering at the two ends fade. Row geometry (text start, vertical centre, font size) is measured.
     // Desktop wheel, drawn as an overlay: one element per name (keyed by its unwrapped index) glides to the row it
     // belongs to - position, font size, weight and opacity - so a multi-step rotation is one continuous motion with no
-    // duplicate names. The 8 rows underneath stay fixed: they keep the layout / click targets and are measured for the
+    // duplicate names. The rows underneath stay fixed: they keep the layout / click targets and are measured for the
     // overlay (their own names are invisible).
     const sectorSlotRefs = useRef([]);
     const sectorListRef = useRef(null);
@@ -1493,20 +1497,30 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
             const list = sectorListRef.current;
             if (!list) return;
             const lr = list.getBoundingClientRect();
-            const geo = sectorSlotRefs.current.slice(0, 8).map((slot, k) => {
+            const geo = sectorSlotRefs.current.slice(0, SECTOR_ROWS).map((slot, k) => {
                 const name = slot?.querySelector("[data-slot-name]");
                 if (!name) return null;
                 const r = name.getBoundingClientRect();
                 const cs = getComputedStyle(name);
                 return {
+    // the icon circle is drawn once, outside the list (aligned with the curved line); the list is shifted vertically
+    // by the measured gap so the selected row sits exactly on the circle's centre
+    const sectorCircleRef = useRef(null);
+    const [sectorListShift, setSectorListShift] = useState(0);
                     // text start relative to the list (left edge, or right edge in Arabic) and vertical centre
                     x: isArabic ? r.right - lr.right : r.left - lr.left,
                     y: r.top - lr.top + r.height / 2,
-                    fs: (parseFloat(cs.fontSize) || 16) * SECTOR_ROW_SCALE(k - 3),
+                    fs: (parseFloat(cs.fontSize) || 16) * SECTOR_ROW_SCALE(k - SECTOR_ABOVE),
                     fw: parseFloat(cs.fontWeight) || 400,
+            const circle = sectorCircleRef.current?.getBoundingClientRect();
+            const spot = sectorSlotRefs.current[SECTOR_ABOVE]?.querySelector("[data-circle-spot]")?.getBoundingClientRect();
+            if (circle?.height && spot?.height) {
+                const delta = circle.top + circle.height / 2 - (spot.top + spot.height / 2);
+                if (Math.abs(delta) > 0.5) setSectorListShift((v) => Math.round(v + delta));
+            }
                 };
             });
-            if (geo.length === 8 && geo.every(Boolean)) setSectorSlotGeo(geo);
+            if (geo.length === SECTOR_ROWS && geo.every(Boolean)) setSectorSlotGeo(geo);
         };
         measure();
         window.addEventListener("resize", measure);
@@ -1516,25 +1530,25 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
     }, [isLargeScreen, isArabic, sectors.length]);
 
     const SECTOR_ROW_SCALE = (position) => (position === 0 ? 1 : 0.95); // the rows' own scale (style below)
-    // where a name sits for wheel position -4..5 (-3..4 are the rows; -4 / 5 are just outside, used to fade in / out)
+    // where a name sits for a wheel position: the rows, plus one spot just outside each end (used to fade in / out)
     const sectorPlace = (position) => {
         const g = sectorSlotGeo;
-        const k = position + 3;
+        const k = position + SECTOR_ABOVE;
         // centre row during a multi-step rotation: names only pass through, so they keep the normal (inactive) size and
         // weight - only the selected one (last step) gets the active style. They still sit on the centre row's spot.
         const { step, steps } = sectorStepRef.current;
         if (position === 0 && isAnimating && steps > 1 && step < steps - 1) {
             return { ...g[k], fs: g[k + 1].fs, fw: g[k + 1].fw, opacity: 1 };
         }
-        if (k >= 0 && k < 8) return { ...g[k], opacity: SECTOR_ROW_OPACITY[position] ?? 0 };
-        const edge = k < 0 ? g[0] : g[7];
-        const inner = k < 0 ? g[1] : g[6];
+        if (k >= 0 && k < g.length) return { ...g[k], opacity: sectorRowOpacity(position) };
+        const edge = k < 0 ? g[0] : g[g.length - 1];
+        const inner = (k < 0 ? g[1] : g[g.length - 2]) ?? edge;
         return { x: edge.x, y: edge.y + (edge.y - inner.y), fs: edge.fs, fw: edge.fw, opacity: 0 };
     };
     // names around the current one: unwrapped index -> sector
     const sectorOverlay = sectors.length
-        ? Array.from({ length: 10 }, (_, i) => {
-              const position = i - 4;
+        ? Array.from({ length: SECTOR_ROWS + 2 }, (_, i) => {
+              const position = i - SECTOR_ABOVE - 1;
               const virtual = sectorWheelRef.current.virtual + position;
               const index = ((virtual % sectors.length) + sectors.length) % sectors.length;
               return { ...sectors[index], originalIndex: index, position, virtual };
@@ -2787,7 +2801,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                         {/* left start */}
                         <div ref={sectorLeft} className="flex lg:h-full bg-primary lg:bg-transparent">
                             <div
-                                className={`w-full pt-[16.5dvh] lg:pt-25 xl:pt-25 3xl:pt-33 ${isArabic
+                                className={`w-full pt-[16.5dvh] lg:pt-[clamp(32px,calc(14dvh_-_50px),100px)] 3xl:pt-33 ${isArabic
                                     ? "pr-4 lg:pr-[205px] xl:pr-[245px] 3xl:pr-[310px]"
                                     : "pl-4 lg:pl-[205px] xl:pl-[245px] 3xl:pl-[310px]"
                                     }`}
@@ -2810,7 +2824,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                     </h1>
                                     <div
                                         ref={talentlist}
-                                        className={`xs-mt-1 scrollbar-hide w-full flex flex-col justify-center lg:h-full mt-[4.5dvh] lg:mt-3 relative overflow-y-hidden 3xl:overflow-visible ${isArabic ? "lg:pr-4 3xl:pr-0" : "lg:pl-4 3xl:pl-0"
+                                        className={`xs-mt-1 scrollbar-hide w-full flex flex-col justify-center lg:h-full lg:max-h-[580px] 3xl:max-h-none mt-[4.5dvh] lg:mt-8 3xl:mt-3 relative overflow-y-hidden 3xl:overflow-visible ${isArabic ? "lg:pr-4 3xl:pr-0" : "lg:pl-4 3xl:pl-0"
                                             }`}
                                     >
                                         <div className="lg:pb-4 relative h-full flex items-center">
@@ -2841,31 +2855,32 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                                         return (
                                                             <div
                                                                 key={sector.position}
-                                                                ref={(el) => (sectorSlotRefs.current[sector.position + 3] = el)}
+                                                                ref={(el) => (sectorSlotRefs.current[sector.position + SECTOR_ABOVE] = el)}
                                                                 className={`relative flex items-center gap-5 cursor-pointer ${isActive
                                                                     ? isArabic
                                                                         ? "lg:mr-[-27px] lg:py-5"
                                                                         : "lg:ml-[-27px] lg:py-5"
-                                                                    : "lg:py-1"
+                                                                    : "lg:py-px"
                                                                     }`}
                                                                 style={{
-                                                                    opacity: SECTOR_ROW_OPACITY[sector.position] ?? 0,
+                                                                    opacity: sectorRowOpacity(sector.position),
                                                                     transform: `scale(${SECTOR_ROW_SCALE(sector.position)})`,
                                                                     transformOrigin: isArabic ? "right center" : "left center",
                                                                 }}
                                                                 onClick={() => handleSlideClick(sector.originalIndex)}
                                                                 onMouseEnter={() => setSectorHover(sector.position)}
                                                                 onMouseLeave={() => setSectorHover(null)}
+                                                    style={{ transform: `translateY(${sectorListShift}px)` }}
                                                             >
                                                                 {/* space for the icon circle (the visible circle is drawn once, below the list) */}
                                                                 {isActive && (
-                                                                    <div className="hidden lg:flex bg-[#30B6F94D] rounded-full w-[83px] h-[83px] items-center justify-center relative opacity-0" />
+                                                                    <div data-circle-spot className="hidden lg:flex bg-[#30B6F94D] rounded-full w-[83px] h-[83px] items-center justify-center relative opacity-0" />
                                                                 )}
                                                                 <h3
                                                                     data-slot-name
                                                                     className={`whitespace-nowrap text-white lg:text-black ${isActive
                                                                         ? "text-[14px] lg:text-29 leading-[1.842105263157895] lg:font-semibold border-b border-white lg:border-b-0"
-                                                                        : "text-[14px] lg:text-19 leading-[1.842105263157895]"
+                                                                        : "text-[14px] lg:text-19 leading-[1.842105263157895] lg:leading-[1.7]"
                                                                         } ${sectorSlotGeo ? "opacity-0" : ""}`}
                                                                 >
                                                                     {(sector.name?.toLowerCase() === "industrial" ? "Entertainment and Leisure" : sector.name)}
@@ -2981,7 +2996,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                                 className={`hidden lg:block absolute ${isArabic ? "right-[-10px]" : "left-[-10px]"
                                                     } top-1/2 -translate-y-[75%] z-10`}
                                             >
-                                                <div className="bg-[#30B6F94D] rounded-full w-[83px] h-[83px] flex items-center justify-center relative">
+                                                <div ref={sectorCircleRef} className="bg-[#30B6F94D] rounded-full w-[83px] h-[83px] flex items-center justify-center relative">
                                                     {/* icon cross-fade: the old icon fades / shrinks out while the new one fades / grows in, in the
                                                         same spot (both absolutely centred), timed with the selected name's arc into the centre */}
                                                     <AnimatePresence initial={false}>
