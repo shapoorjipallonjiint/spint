@@ -13,7 +13,6 @@ async function migrateFromJSON() {
   const dbProject = await Project.findOne({});
 
   if (!dbProject) {
-    console.log("❌ No project found in DB");
     return;
   }
 
@@ -50,7 +49,6 @@ async function migrateFromJSON() {
 
   await dbProject.save();
 
-  console.log("✅ Migration from JSON completed");
 }
 
 migrateFromJSON();

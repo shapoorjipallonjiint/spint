@@ -17,8 +17,7 @@ export async function GET() {
         await connectDB();
         const badges = await CertificationBadge.find({}).sort({ createdAt: 1 });
         return NextResponse.json({ data: badges, message: "Certifications fetched successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -36,8 +35,7 @@ export async function POST(request: NextRequest) {
         await connectDB();
         const badge = await CertificationBadge.create(fields);
         return NextResponse.json({ data: badge, message: "Certification created successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -63,8 +61,7 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ message: "Certification not found" }, { status: 404 });
         }
         return NextResponse.json({ data: badge, message: "Certification updated successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -83,8 +80,7 @@ export async function DELETE(request: NextRequest) {
             return NextResponse.json({ message: "Certification not found" }, { status: 404 });
         }
         return NextResponse.json({ data: badge, message: "Certification deleted successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

@@ -73,8 +73,7 @@ const NewsForm = ({ editMode }: { editMode?: boolean }) => {
                 toast.success(data.message);
                 router.push("/4dm1n-5p1nt/news");
             }
-        } catch (error) {
-            console.log("Error in adding news", error);
+        } catch {
         }
     }
 
@@ -105,8 +104,7 @@ const NewsForm = ({ editMode }: { editMode?: boolean }) => {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error in fetching news data", error);
+        } catch {
         }
     }
 
@@ -118,8 +116,7 @@ const NewsForm = ({ editMode }: { editMode?: boolean }) => {
                 const data = await response.json();
                 setTopicList(data.data);
             }
-        } catch (error) {
-            console.log("Error in fetching topic", error);
+        } catch {
         }
     }
 

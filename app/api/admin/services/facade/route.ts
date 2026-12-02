@@ -12,8 +12,7 @@ export async function GET() {
             return NextResponse.json({ message: "Facade not found" }, { status: 404 });
         }
         return NextResponse.json({data:facade,message:"Facade fetched successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -31,8 +30,7 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ message: "Facade not found" }, { status: 404 });
         }
         return NextResponse.json({data:facade,message:"Facade updated successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

@@ -58,8 +58,7 @@ const AlbumPhotos = () => {
                 const sectionData = await sectionRes.json();
                 setSectionName(sectionData.data.title || "Section");
             }
-        } catch (error) {
-            console.log("Error in fetching gallery data", error);
+        } catch {
             toast.error("Error fetching data");
         } finally {
             setLoading(false);
@@ -147,8 +146,7 @@ const AlbumPhotos = () => {
             } else {
                 toast.error(data.message || "Could not save photos");
             }
-        } catch (error) {
-            console.log("Error in saving gallery", error);
+        } catch {
             toast.error("Something went wrong. Your changes are still here; please try again.");
         } finally {
             setSaving(false);

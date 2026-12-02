@@ -100,8 +100,7 @@ export default function Projects() {
         const data = await response.json();
         toast.error(data.message);
       }
-    } catch (error) {
-      console.log("Error fetching news", error);
+    } catch {
     }
   }
 
@@ -120,8 +119,7 @@ export default function Projects() {
         const data = await response.json();
         toast.error(data.message);
       }
-    } catch (error) {
-      console.log("Error adding topic", error);
+    } catch {
     }
   }
 
@@ -135,8 +133,7 @@ export default function Projects() {
         const data = await response.json();
         toast.error(data.message);
       }
-    } catch (error) {
-      console.log("Error fetching topic", error);
+    } catch {
     }
   }
 
@@ -155,8 +152,7 @@ export default function Projects() {
         const data = await response.json();
         toast.error(data.message);
       }
-    } catch (error) {
-      console.log("Error editing topic", error);
+    } catch {
     }
   }
 
@@ -173,8 +169,7 @@ export default function Projects() {
         const data = await response.json();
         toast.error(data.message);
       }
-    } catch (error) {
-      console.log("Error deleting topic", error);
+    } catch {
     }
   }
 
@@ -193,8 +188,7 @@ export default function Projects() {
         const data = await response.json();
         toast.error(data.message);
       }
-    } catch (error) {
-      console.log("Error deleting news", error);
+    } catch {
     }
   }
 
@@ -209,8 +203,7 @@ export default function Projects() {
         toast.success(data.message);
         // router.push("/4dm1n-5p1nt/commitment");
       }
-    } catch (error) {
-      console.log("Error in submitting news details", error);
+    } catch {
     }
   }
 
@@ -229,8 +222,7 @@ export default function Projects() {
         const data = await response.json();
         toast.error(data.message);
       }
-    } catch (error) {
-      console.log("Error fetching news details", error);
+    } catch {
     }
   }
 

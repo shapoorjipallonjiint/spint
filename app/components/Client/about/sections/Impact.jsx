@@ -99,7 +99,6 @@ const CultureDrivers = ({ CultureData }) => {
       }
       return 0;
     });
-    console.log(positions);
     setLetterPositions(positions);
 
     // Recalculate on resize

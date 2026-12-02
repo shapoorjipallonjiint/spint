@@ -57,8 +57,7 @@ export default function ProjectsMain() {
                 toast.success(data.message);
                 // router.push("/4dm1n-5p1nt/commitment");
             }
-        } catch (error) {
-            console.log("Error in submitting project details", error);
+        } catch {
         }
     };
 
@@ -82,8 +81,7 @@ export default function ProjectsMain() {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error fetching project details", error);
+        } catch {
         }
     };
 

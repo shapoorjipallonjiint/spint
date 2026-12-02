@@ -78,7 +78,6 @@ const LeaderBox = ({ data }) => {
     const isArabic = useIsPreferredLanguageArabic()
     const t = useApplyLang(data)
 
-    console.log(t);
 
 
     return (
@@ -99,7 +98,6 @@ const LeaderBox = ({ data }) => {
 
                     {t.map((item, index) => {
                         const isReverse = index % 2 !== 0;
-                        console.log(`rahees data ${item}`);
                         
                         return (
                             <div

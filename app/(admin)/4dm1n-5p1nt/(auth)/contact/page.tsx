@@ -223,8 +223,7 @@ const ContactPage = () => {
                 const errorData = await response.json();
                 toast.error(errorData.message || "Failed to update contact information");
             }
-        } catch (error) {
-            console.log("Submit error", error);
+        } catch {
             toast.error("An error occurred while submitting the form");
         }
     };
@@ -236,8 +235,7 @@ const ContactPage = () => {
                 const res = await response.json();
                 reset(res.data);
             }
-        } catch (error) {
-            console.log("Fetch error", error);
+        } catch {
             toast.error("Failed to load contact information");
         }
     };

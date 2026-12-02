@@ -171,8 +171,7 @@ const AccreditationPage = ({ view = "main" }: { view?: "main" | "list" }) => {
                 fetchAccreditaionData();
                 // router.push("/4dm1n-5p1nt/commitment");
             }
-        } catch (error) {
-            console.log("Error in adding data", error);
+        } catch {
         }
     };
 
@@ -191,8 +190,7 @@ const AccreditationPage = ({ view = "main" }: { view?: "main" | "list" }) => {
                 fetchAccreditaionData();
                 // router.push("/4dm1n-5p1nt/commitment");
             }
-        } catch (error) {
-            console.log("Error in adding data", error);
+        } catch {
         }
     };
 
@@ -211,8 +209,7 @@ const AccreditationPage = ({ view = "main" }: { view?: "main" | "list" }) => {
                 fetchAccreditaionData();
                 // router.push("/4dm1n-5p1nt/commitment");
             }
-        } catch (error) {
-            console.log("Error in deleting data", error);
+        } catch {
         }
     };
 
@@ -241,8 +238,7 @@ const AccreditationPage = ({ view = "main" }: { view?: "main" | "list" }) => {
                 const data = await response.json();
                 alert(data.message);
             }
-        } catch (error) {
-            console.log("Error in fetching data", error);
+        } catch {
         }
     };
 
@@ -263,8 +259,7 @@ const AccreditationPage = ({ view = "main" }: { view?: "main" | "list" }) => {
                 const data = await response.json();
                 alert(data.message);
             }
-        } catch (error) {
-            console.log("Error adding sector", error);
+        } catch {
         }
     };
 
@@ -279,8 +274,7 @@ const AccreditationPage = ({ view = "main" }: { view?: "main" | "list" }) => {
                 const data = await response.json();
                 alert(data.message);
             }
-        } catch (error) {
-            console.log("Error fetching sector", error);
+        } catch {
         }
     };
 
@@ -300,8 +294,7 @@ const AccreditationPage = ({ view = "main" }: { view?: "main" | "list" }) => {
                 const data = await response.json();
                 alert(data.message);
             }
-        } catch (error) {
-            console.log("Error editing category", error);
+        } catch {
         }
     };
 
@@ -318,8 +311,7 @@ const AccreditationPage = ({ view = "main" }: { view?: "main" | "list" }) => {
                 const data = await response.json();
                 alert(data.message);
             }
-        } catch (error) {
-            console.log("Error deleting category", error);
+        } catch {
         }
     };
 

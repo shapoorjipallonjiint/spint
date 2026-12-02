@@ -61,8 +61,7 @@ function refreshWebsite() {
 export async function GET() {
     try {
         return NextResponse.json({ data: { ...(await serviceSettings()), allServices: SERVICE_SLUGS } }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -97,8 +96,7 @@ export async function PATCH(request: NextRequest) {
             },
             { status: 200 }
         );
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -128,8 +126,7 @@ export async function PUT(request: NextRequest) {
         refreshWebsite();
 
         return NextResponse.json({ data: await serviceSettings(), message: "Service order saved" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

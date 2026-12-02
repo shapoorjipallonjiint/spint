@@ -389,8 +389,7 @@ const Home = () => {
                 const data = await response.json();
                 toast.success(data.message);
             }
-        } catch (error) {
-            console.log("Error in adding home", error);
+        } catch {
             toast.error("Failed to update home data");
         }
     };

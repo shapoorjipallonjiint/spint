@@ -113,8 +113,7 @@ const MainNavbarTwo = () => {
                 if (data.success) {
                     setResult(data.data);
                 }
-            } catch (err) {
-                console.log(err);
+            } catch {
             } finally {
                 setLoading(false);
             }
@@ -173,11 +172,9 @@ const MainNavbarTwo = () => {
             const data = await res.json();
 
             if (data.success) {
-                console.log(data);
                 setResult(data.data);
             }
-        } catch (err) {
-            console.log(err);
+        } catch {
         } finally {
             setLoading(false);
         }

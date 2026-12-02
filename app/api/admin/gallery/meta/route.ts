@@ -12,8 +12,7 @@ export async function GET() {
             return NextResponse.json({ message: "Gallery not found" }, { status: 404 });
         }
         return NextResponse.json({data:gallery,message:"Gallery fetched successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -43,8 +42,7 @@ export async function PATCH(request: NextRequest) {
         gallery.firstSection = body.firstSection;
         await gallery.save();
         return NextResponse.json({message:"Gallery updated successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

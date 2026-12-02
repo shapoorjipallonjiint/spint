@@ -14,8 +14,7 @@ export async function GET() {
             return NextResponse.json({ message: "About not found" }, { status: 404 });
         }
         return NextResponse.json({ data: about, message: "About fetched successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -34,7 +33,6 @@ export async function GET() {
 //         }
 //         return NextResponse.json({data:about,message:"About updated successfully"}, { status: 200 });
 //     } catch (error) {
-//         console.log(error);
 //         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
 //     }
 // }
@@ -73,9 +71,8 @@ export async function PATCH(request: NextRequest) {
             { status: 200 }
         );
 
-    } catch (error) {
+    } catch {
 
-        console.log(error);
 
         return NextResponse.json(
             { message: "Internal Server Error" },

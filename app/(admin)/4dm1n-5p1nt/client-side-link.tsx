@@ -62,8 +62,7 @@ function ClientSideLink({
       if (data.success) {
         window.location.href = "/4dm1n-5p1nt/login";
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
     }
   };
 

@@ -33,7 +33,6 @@ export async function POST(request: NextRequest) {
         .replace(/-+/g, "-")
         .replace(/^-|-(?=\.[^.]+$)|-$/g, "") || "file";
     const filePath = `/uploads/${fileType}/${Date.now()}${safeName}`;
-    console.log("FILEPATH", filePath);
 
     const uploadResult = await uploadToDropbox(file, filePath);
 

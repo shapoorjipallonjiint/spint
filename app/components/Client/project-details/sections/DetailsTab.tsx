@@ -73,7 +73,6 @@ type DetailsTabProps = {
 
 const DetailsTab = ({ defaultOpenTitle = "Electrical", data }: DetailsTabProps) => {
 
-  console.log(data)
   const isArabic = useIsPreferredLanguageArabic();
   const sectionRef = useRef<HTMLElement | null>(null);
   const mobileTabRefs = useRef<Array<HTMLDivElement | null>>([]);

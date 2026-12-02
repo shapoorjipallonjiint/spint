@@ -2,7 +2,6 @@ import Banner from "./sections/Banner";
 import MoreDetrails from "./sections/MoreDetrails"; 
 import RelatedNews from "./sections/RelatedNews"; 
 const Index = ({newsData,allNewsData}) => {
-    console.log(allNewsData)
   return (
     <>
       {/* <header>

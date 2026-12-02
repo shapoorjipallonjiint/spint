@@ -62,7 +62,6 @@ const LeaderBox = ({data,big}) => {
     const isArabic = useIsPreferredLanguageArabic()
     const t = useApplyLang(data)
 
-    // console.log(t);
 
 
     return (

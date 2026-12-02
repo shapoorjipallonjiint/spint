@@ -146,8 +146,7 @@ const MEPPage = () => {
                 alert(data.message);
                 // router.push("/4dm1n-5p1nt/commitment");
             }
-        } catch (error) {
-            console.log("Error in adding data", error);
+        } catch {
         }
     };
 
@@ -186,8 +185,7 @@ const MEPPage = () => {
                 const data = await response.json();
                 alert(data.message);
             }
-        } catch (error) {
-            console.log("Error in fetching data", error);
+        } catch {
         }
     };
 

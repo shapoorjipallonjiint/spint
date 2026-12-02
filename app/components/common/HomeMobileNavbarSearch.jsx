@@ -37,11 +37,9 @@ const HomeMobileNavbarSearch = ({ isOpen, onClose, navbarClose }) => {
       const data = await res.json();
 
       if (data.success) {
-        console.log(data)
         setResult(data.data);
       }
-    } catch (err) {
-      console.log(err);
+    } catch {
     } finally {
       setLoading(false);
     }

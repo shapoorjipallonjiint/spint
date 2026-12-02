@@ -86,7 +86,6 @@ import { useApplyLang } from "@/lib/applyLang";
 import useIsPreferredLanguageArabic from "@/lib/getPreferredLanguage";
 
 const Banner = ({ title, image, imageAlt, data }) => {
-    console.log(data, "js")
     const sectionRef = useRef(null);
     const imgRef = useRef(null);
     const overlayRef = useRef(null);

@@ -160,7 +160,6 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
   const [mobileMenuOpenSearch, setMobileMenuOpenSearch] = useState(false);
 
   const length = activeSection.length;
-  console.log(activeSection[length - 1]);
 
   useEffect(() => {
     const lastValue = Number(activeSection[activeSection.length - 1]);
@@ -173,12 +172,10 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
     setMobileDarkHeader(lastValue == 6 || lastValue == 3);
   }, [activeSection]);
 
-  console.log(logostatus);
   const nextSection = sections.find(
     (section) =>
       section.id === `section${parseInt(activeSection[length - 1]) + 1}`,
   );
-  console.log(nextSection);
   const scrollStep = 700;
   const scrollLock = useRef(false);
 
@@ -190,7 +187,6 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
       scrollLock.current = false;
     }, 1800);
 
-    console.log("clicked", sectionId);
 
     switch (sectionId) {
       case "section1":
@@ -413,7 +409,6 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
                       href={`#${section.id}`}
                       onClick={(e) => {
                         e.preventDefault();
-                        console.log("click is happening");
                         handleScroll(section.id);
                       }}
                       style={{ opacity }}

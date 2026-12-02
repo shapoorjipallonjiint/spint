@@ -131,7 +131,6 @@
 //   const [logostatus, setLogostatus] = useState(false);
 
 //   const length = activeSection.length;
-//   console.log(activeSection[length - 1]);
 
 // useEffect(() => {
 
@@ -145,7 +144,6 @@
 //   }
 // }, [activeSection]);
 
-//   console.log(logostatus);
 //   const nextSection = sections.find(
 //     (section) =>
 //       section.id === `section${parseInt(activeSection[length - 1]) + 1}`
@@ -153,8 +151,6 @@
 //   const scrollStep = 700;
 
 //   const handleScroll = (sectionId) => {
-//     console.log("clicked");
-//     console.log(sectionId);
 //     switch (sectionId) {
 //       case "section2":
 //         setIndexToScroll(1);
@@ -179,7 +175,6 @@
 //     const index = sections.findIndex((s) => s.id === sectionId);
 
 //     // if (index !== -1) {
-//     //   console.log(index * scrollStep)
 //     //   gsap.to(window, {
 //     //     scrollTo: {
 //     //       y: (index * scrollStep) + 1,
@@ -293,7 +288,6 @@
 //                       href={`#${section.id}`}
 //                       onClick={(e) => {
 //                         e.preventDefault();
-//                         console.log("click is happening");
 //                         handleScroll(section.id);
 //                       }}
 //                       style={{ opacity }}
@@ -586,7 +580,6 @@
 //     const [mobileMenuOpenSearch,setMobileMenuOpenSearch] = useState(false)
 
 //     const length = activeSection.length;
-//     console.log(activeSection[length - 1]);
 
 //     useEffect(() => {
 //         const lastValue = Number(activeSection[activeSection.length - 1]);
@@ -598,9 +591,7 @@
 //         }
 //     }, [activeSection]);
 
-//     console.log(logostatus);
 //     const nextSection = sections.find((section) => section.id === `section${parseInt(activeSection[length - 1]) + 1}`);
-//     console.log(nextSection);
 //     const scrollStep = 700;
 //     const scrollLock = useRef(false);
 
@@ -612,7 +603,6 @@
 //             scrollLock.current = false;
 //         }, 1800);
 
-//         console.log("clicked", sectionId);
 
 //         switch (sectionId) {
 //             case "section1":
@@ -746,7 +736,6 @@
 //                                             href={`#${section.id}`}
 //                                             onClick={(e) => {
 //                                                 e.preventDefault();
-//                                                 console.log("click is happening");
 //                                                 handleScroll(section.id);
 //                                             }}
 //                                             style={{ opacity }}

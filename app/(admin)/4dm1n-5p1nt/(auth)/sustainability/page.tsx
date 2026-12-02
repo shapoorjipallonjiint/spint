@@ -168,8 +168,7 @@ const SustainabilityPage = () => {
                 alert(data.message);
                 // router.push("/4dm1n-5p1nt/commitment");
             }
-        } catch (error) {
-            console.log("Error in adding about", error);
+        } catch {
         }
     };
 
@@ -201,8 +200,7 @@ const SustainabilityPage = () => {
                 const data = await response.json();
                 alert(data.message);
             }
-        } catch (error) {
-            console.log("Error in fetching about data", error);
+        } catch {
         }
     };
 

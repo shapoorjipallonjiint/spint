@@ -257,7 +257,6 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
 
     const handleAddProject = async (data: ProjectFormProps) => {
         try {
-            console.log(data.secondSection.service)
             const response = await fetch(editMode ? `/api/admin/project?id=${id}` : `/api/admin/project`, {
                 method: editMode ? "PATCH" : "POST",
                 body: JSON.stringify(data),
@@ -267,8 +266,7 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
                 toast.success(data.message);
                 router.push("/4dm1n-5p1nt/projects");
             }
-        } catch (error) {
-            console.log("Error in adding project", error);
+        } catch {
         }
     };
 
@@ -312,8 +310,7 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error in fetching project data", error);
+        } catch {
         }
     };
 
@@ -324,8 +321,7 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
                 const data = await response.json();
                 setLocationList(data.data);
             }
-        } catch (error) {
-            console.log("Error in fetching location", error);
+        } catch {
         }
     };
 
@@ -336,8 +332,7 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
                 const data = await response.json();
                 setSectorList(data.data);
             }
-        } catch (error) {
-            console.log("Error in fetching sector", error);
+        } catch {
         }
     };
 
@@ -348,8 +343,7 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
                 const data = await response.json();
                 setServiceList(data.data);
             }
-        } catch (error) {
-            console.log("Error in fetching service", error);
+        } catch {
         }
     };
 

@@ -142,7 +142,6 @@ const InteriorDesignPage = () => {
 
     const handleAddInteriorDesign = async (data: InteriorDesignProps) => {
         try {
-            console.log("Clicked");
             const response = await fetch(`/api/admin/services/interior-design`, {
                 method: "PATCH",
                 body: JSON.stringify(data),
@@ -152,8 +151,7 @@ const InteriorDesignPage = () => {
                 alert(data.message);
                 // router.push("/4dm1n-5p1nt/commitment");
             }
-        } catch (error) {
-            console.log("Error in adding data", error);
+        } catch {
         }
     };
 
@@ -192,8 +190,7 @@ const InteriorDesignPage = () => {
                 const data = await response.json();
                 alert(data.message);
             }
-        } catch (error) {
-            console.log("Error in fetching data", error);
+        } catch {
         }
     };
 

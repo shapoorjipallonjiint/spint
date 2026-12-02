@@ -12,8 +12,7 @@ export async function GET() {
             return NextResponse.json({ message: "Quality not found" }, { status: 404 });
         }
         return NextResponse.json({data:quality,message:"Quality fetched successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -31,8 +30,7 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ message: "Quality not found" }, { status: 404 });
         }
         return NextResponse.json({data:quality,message:"Quality updated successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

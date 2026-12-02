@@ -52,8 +52,7 @@ const NavPageSearch = ({ isOpen, searchActive, socials, closeSearch }) => {
                 if (data.success) {
                     setResult(data.data);
                 }
-            } catch (err) {
-                console.log(err);
+            } catch {
             } finally {
                 setLoading(false);
             }
@@ -78,13 +77,11 @@ const NavPageSearch = ({ isOpen, searchActive, socials, closeSearch }) => {
             const data = await res.json();
 
             if (data.success) {
-                console.log(data)
                 setResult(data.data);
 
                 setSearchQuery("")
             }
-        } catch (err) {
-            console.log(err);
+        } catch {
         } finally {
             setLoading(false);
         }

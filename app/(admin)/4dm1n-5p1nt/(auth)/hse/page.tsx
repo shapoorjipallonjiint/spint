@@ -195,8 +195,7 @@ const HsePage = () => {
                 alert(data.message);
                 // router.push("/4dm1n-5p1nt/commitment");
             }
-        } catch (error) {
-            console.log("Error in adding hse", error);
+        } catch {
         }
     };
 
@@ -228,8 +227,7 @@ const HsePage = () => {
                 const data = await response.json();
                 alert(data.message);
             }
-        } catch (error) {
-            console.log("Error in fetching hse data", error);
+        } catch {
         }
     };
 

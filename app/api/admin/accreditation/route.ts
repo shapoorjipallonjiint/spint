@@ -13,8 +13,7 @@ export async function GET() {
             return NextResponse.json({ message: "Accreditation not found" }, { status: 404 });
         }
         return NextResponse.json({ data: accreditation, message: "Accreditation fetched successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -106,8 +105,7 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ message: "Accreditation not found" }, { status: 404 });
         }
         return NextResponse.json({ data: accreditation, message: "Accreditation updated successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -115,7 +113,6 @@ export async function PATCH(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        console.log(body);
         const isAdmin = await verifyAdmin(request);
         if (!isAdmin) {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -132,8 +129,7 @@ export async function POST(request: NextRequest) {
         foundCategory.accreditations.push({ title: body.title, title_ar: body.title_ar, fileImage: body.fileImage, fileImageAlt: body.fileImageAlt, fileImageAlt_ar: body.fileImageAlt_ar, category: body.category, file: body.file });
         await accreditation.save();
         return NextResponse.json({ data: accreditation, message: "Accreditation added successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

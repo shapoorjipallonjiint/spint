@@ -5,7 +5,6 @@
 // import { moveUp } from '../../motionVarients';
 
 // const AccordionStyle1 = ({ accData }) => {
-//   console.log(accData)
 //   const [openIndex, setOpenIndex] = useState(1);
 //   const toggleAccordion = (index) => {
 //     setOpenIndex(openIndex === index ? null : index);

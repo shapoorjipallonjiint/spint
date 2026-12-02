@@ -194,8 +194,7 @@ const SustainabilityPage = () => {
                 toast.success(data.message);
                 // router.push("/4dm1n-5p1nt/commitment");
             }
-        } catch (error) {
-            console.log("Error in adding about", error);
+        } catch {
             toast.error("Failed to save careers data");
         }
     };
@@ -228,8 +227,7 @@ const SustainabilityPage = () => {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error in fetching about data", error);
+        } catch {
             toast.error("Failed to fetch careers data");
         }
     };
