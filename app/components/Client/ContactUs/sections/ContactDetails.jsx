@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Select from "react-select";
 // import { contactData } from "../data";
 import H2Title from "../../../common/H2Title";
@@ -24,14 +24,15 @@ const ContactDetails = ({ data }) => {
         setSubjectError(message);
         return !message;
     };
-    const [captchaVerified, setCaptchaVerified] = useState(false);
-
-    const handleCaptchaChange = (value) => {
-        if (value) {
-            setCaptchaVerified(true);
-        } else {
-            setCaptchaVerified(false);
-        }
+    // reCAPTCHA token from the widget; the API verifies it with Google (lib/verifyRecaptcha). Null when unticked / expired.
+    const captchaRef = useRef(null);
+    const [captchaToken, setCaptchaToken] = useState(null);
+    const captchaVerified = Boolean(captchaToken);
+    const handleCaptchaChange = (value) => setCaptchaToken(value || null);
+    // tokens are single-use: after any submit attempt the box must be ticked again
+    const resetCaptcha = () => {
+        captchaRef.current?.reset();
+        setCaptchaToken(null);
     };
 
     const options = [
@@ -113,6 +114,7 @@ const ContactDetails = ({ data }) => {
             const payload = {
                 ...formData,
                 subject: subject.value,
+                captchaToken,
             };
 
             const response = await fetch("/api/admin/contact/enquiry", {
@@ -130,13 +132,14 @@ const ContactDetails = ({ data }) => {
                 reset();
                 setSubject(null);
                 setSubjectError("");
-                setCaptchaVerified(false);
             } else {
                 alert(res.message || "Something went wrong");
             }
         } catch (error) {
             console.error("Error sending message:", error);
             alert("Sorry, something went wrong. Please try again later.");
+        } finally {
+            resetCaptcha();
         }
     };
 
@@ -479,8 +482,10 @@ const ContactDetails = ({ data }) => {
                                    </div>
                                 <div className=" ">
                                     <ReCAPTCHA
+                                        ref={captchaRef}
                                         sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
                                         onChange={handleCaptchaChange}
+                                        onExpired={() => setCaptchaToken(null)}
                                         theme="dark"
                                     />
                                 </div>

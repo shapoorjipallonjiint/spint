@@ -6,9 +6,49 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/verifyAdmin";
 import { EnquiryEmail } from "@/app/templates/EnquiryEmail";
 import { resend } from "@/lib/resend";
+import { requestIp, verifyRecaptcha } from "@/lib/verifyRecaptcha";
+
+// contact form fields: required, trimmed, with a max length (the form's subject select sends one of SUBJECTS)
+const FIELD_LIMITS = { name: 100, email: 254, organization: 150, country: 100, subject: 50, message: 5000 } as const;
+type EnquiryField = keyof typeof FIELD_LIMITS;
+const SUBJECTS = ["general", "partnership", "support"];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(request: Request) {
-    const body = await request.json();
+    let raw: Record<string, unknown>;
+    try {
+        raw = await request.json();
+    } catch {
+        return NextResponse.json({ success: false, message: "Invalid request" }, { status: 400 });
+    }
+
+    // 1. captcha, checked with Google before anything is saved or emailed
+    const captcha = await verifyRecaptcha(raw?.captchaToken, requestIp(request));
+    if (!captcha.ok) {
+        const message =
+            captcha.reason === "not-configured" || captcha.reason === "unreachable"
+                ? "We could not verify the captcha right now. Please try again later."
+                : "Captcha verification failed. Please tick “I'm not a robot” again.";
+        const status = captcha.reason === "not-configured" || captcha.reason === "unreachable" ? 503 : 400;
+        return NextResponse.json({ success: false, message }, { status });
+    }
+
+    // 2. fields
+    const body = {} as Record<EnquiryField, string>;
+    for (const field of Object.keys(FIELD_LIMITS) as EnquiryField[]) {
+        const value = typeof raw[field] === "string" ? (raw[field] as string).trim() : "";
+        if (!value) return NextResponse.json({ success: false, message: `Please fill in the ${field} field.` }, { status: 400 });
+        if (value.length > FIELD_LIMITS[field]) {
+            return NextResponse.json({ success: false, message: `The ${field} field is too long.` }, { status: 400 });
+        }
+        body[field] = value;
+    }
+    if (!EMAIL_PATTERN.test(body.email)) {
+        return NextResponse.json({ success: false, message: "Please enter a valid email address." }, { status: 400 });
+    }
+    if (!SUBJECTS.includes(body.subject)) {
+        return NextResponse.json({ success: false, message: "Please choose a subject." }, { status: 400 });
+    }
 
     const emailReactNode = (
         <EnquiryEmail
