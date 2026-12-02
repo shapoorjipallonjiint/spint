@@ -1474,19 +1474,10 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
 
                         <div>
                             <Label className="flex gap-2 items-center mb-1">Slug</Label>
-                            <Input
-                                disabled
-                                type="text"
-                                placeholder="Slug"
-                                {...register("slug", {
-                                    required: "Slug is required",
-                                    pattern: {
-                                        value: /^[a-z0-9]+(-[a-z0-9]+)*$/,
-                                        message:
-                                            "Slug must contain only lowercase letters, numbers, and hyphens (no spaces)",
-                                    },
-                                })}
-                            />
+                            {/* read-only copy of the English slug (edited on the English side). Not register()ed: a second
+                                registration makes the form read this disabled copy on every keystroke, which undid the
+                                typing in the English Slug field */}
+                            <Input disabled readOnly type="text" placeholder="Slug" value={watch("slug") || ""} />
                         </div>
 
                         <div className="grid grid-cols-1 gap-2">
