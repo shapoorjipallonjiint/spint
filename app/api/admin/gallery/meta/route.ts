@@ -39,6 +39,8 @@ export async function PATCH(request: NextRequest) {
         gallery.metaTitle_ar = body.metaTitle_ar;
         gallery.metaDescription = body.metaDescription;
         gallery.metaDescription_ar = body.metaDescription_ar;
+        gallery.script = body.script;
+        gallery.script_ar = body.script_ar;
         gallery.firstSection = body.firstSection;
         await gallery.save();
         return NextResponse.json({message:"Gallery updated successfully"}, { status: 200 });

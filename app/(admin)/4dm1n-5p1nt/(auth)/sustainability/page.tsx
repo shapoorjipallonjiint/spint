@@ -19,6 +19,8 @@ interface SustainabilityFormProps {
 
     metaDescription: string;
     metaDescription_ar?: string;
+    script?: string;
+    script_ar?: string;
 
     banner: string;
     bannerAlt?: string;
@@ -186,6 +188,8 @@ const SustainabilityPage = () => {
                 setValue("metaTitle_ar", data.data.metaTitle_ar);
                 setValue("metaDescription", data.data.metaDescription);
                 setValue("metaDescription_ar", data.data.metaDescription_ar);
+                setValue("script", data.data.script ?? "");
+                setValue("script_ar", data.data.script_ar ?? "");
                 setValue("firstSection", data.data.firstSection);
                 setValue("secondSection", data.data.secondSection);
                 setValue("secondSection.items", data.data.secondSection.items);
@@ -640,6 +644,11 @@ const SustainabilityPage = () => {
                             <Label className="font-bold">Description</Label>
                             <Input type="text" placeholder="" {...register("metaDescription")} />
                         </div>
+                        <div className="flex flex-col gap-2">
+                            <Label className="font-bold">Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored.</p>
+                        </div>
                     </div>
                 </AdminItemContainer>
             </div>
@@ -1003,6 +1012,11 @@ const SustainabilityPage = () => {
                         <div className="flex flex-col gap-2">
                             <Label className="font-bold">Description</Label>
                             <Input type="text" placeholder="" {...register("metaDescription_ar")} />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <Label className="font-bold">Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script_ar")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored. Empty = the English script is used.</p>
                         </div>
                     </div>
                 </AdminItemContainer>

@@ -344,6 +344,8 @@ export async function PATCH(request: NextRequest) {
         project.pageTitle_ar = body.pageTitle_ar,
         project.metaTitle_ar = body.metaTitle_ar,
         project.metaDescription_ar = body.metaDescription_ar,
+        project.script = body.script,
+        project.script_ar = body.script_ar,
         project.firstSection = body.firstSection
       await project.save()
       return NextResponse.json(

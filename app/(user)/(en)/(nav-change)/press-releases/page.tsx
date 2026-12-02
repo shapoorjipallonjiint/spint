@@ -1,4 +1,5 @@
 import Index from "@/app/components/Client/press-release/Index"
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: News > Page (SEO). Empty fields are left out, so the layout's defaults ("Shapoorji Pallonji", no description) stay.
 // Same request as the page below (same URL and options), so Next.js fetches it once.
@@ -25,7 +26,10 @@ const page = async() => {
   ]);
 
   return (
-    <Index newsData={newsData.data} topicData={topicData.data}/>
+    <>
+      <SeoScript data={newsData.data} />
+      <Index newsData={newsData.data} topicData={topicData.data}/>
+    </>
   )
 }
 

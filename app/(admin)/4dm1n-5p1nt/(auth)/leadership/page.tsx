@@ -43,6 +43,8 @@ interface LeadershipFormProps {
     metaTitle_ar?: string;
     metaDescription: string;
     metaDescription_ar?: string;
+    script?: string;
+    script_ar?: string;
     leadershipPage: {
         title: string;
         title_ar?: string;
@@ -315,6 +317,8 @@ const LeadershipAdminPage = () => {
                     metaTitle_ar: d.metaTitle_ar,
                     metaDescription: d.metaDescription,
                     metaDescription_ar: d.metaDescription_ar,
+                    script: d.script ?? "",
+                    script_ar: d.script_ar ?? "",
                     leadershipPage: {
                         title: d.leadershipPage?.title ?? "",
                         title_ar: d.leadershipPage?.title_ar ?? "",
@@ -346,6 +350,8 @@ const LeadershipAdminPage = () => {
                 metaTitle_ar: data.metaTitle_ar,
                 metaDescription: data.metaDescription,
                 metaDescription_ar: data.metaDescription_ar,
+                script: data.script,
+                script_ar: data.script_ar,
                 leadershipPage: data.leadershipPage,
             };
             const res = await fetch("/api/admin/leadership", {
@@ -506,6 +512,11 @@ const LeadershipAdminPage = () => {
                             reg={register(`metaDescription${sfx(lang)}` as "metaDescription")}
                             error={en ? errors.metaDescription?.message : undefined}
                         />
+                        <div className="flex flex-col gap-1.5">
+                            <Label className="text-sm font-medium text-gray-700">Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register(`script${sfx(lang)}` as "script")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored.{en ? "" : " Empty = the English script is used."}</p>
+                        </div>
                     </div>
                 </AdminItemContainer>
             </div>

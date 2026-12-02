@@ -1,6 +1,7 @@
 "use client"
 
 import { Input } from '@/components/ui/input'
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from '@/components/ui/label'
 import React, { useEffect, useState } from 'react'
 import {
@@ -42,6 +43,8 @@ interface ProjectFormProps {
     metaTitle_ar: string;
     metaDescription: string;
     metaDescription_ar: string;
+    script?: string;
+    script_ar?: string;
 }
 
 const NewsForm = ({ editMode }: { editMode?: boolean }) => {
@@ -97,6 +100,8 @@ const NewsForm = ({ editMode }: { editMode?: boolean }) => {
                 setValue("metaTitle_ar", data.data.metaTitle_ar);
                 setValue("metaDescription", data.data.metaDescription);
                 setValue("metaDescription_ar", data.data.metaDescription_ar);
+                setValue("script", data.data.script ?? "");
+                setValue("script_ar", data.data.script_ar ?? "");
                 setValue("slug", data.data.slug);
                 const isoDate = new Date(data.data.date).toISOString().split("T")[0];
                 setValue("date", isoDate);
@@ -288,6 +293,11 @@ useEffect(() => {
                             <Label>Meta Description</Label>
                             <Input type="text" {...register("metaDescription")} />
                         </div>
+                        <div>
+                            <Label>Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored.</p>
+                        </div>
                     </div>
                 </div>
 
@@ -415,6 +425,11 @@ useEffect(() => {
                         <div>
                             <Label>Meta Description</Label>
                             <Input type="text" {...register("metaDescription_ar")} />
+                        </div>
+                        <div>
+                            <Label>Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script_ar")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored. Empty = the English script is used.</p>
                         </div>
                     </div>
                 </div>

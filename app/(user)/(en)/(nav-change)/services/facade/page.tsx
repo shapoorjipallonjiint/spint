@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getFeaturedProjectIds, isServiceHidden } from "@/lib/serviceVisibility";
 import Index from '@/app/components/Client/services/facade/Index'
 import React from 'react'
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: Services > Facade > SEO. Empty fields are left out, so the layout's defaults ("Shapoorji Pallonji",
 // no description) stay. Same request as the page below, so Next.js fetches it once.
@@ -32,7 +33,10 @@ const page = async() => {
     getFeaturedProjectIds("facade"),
   ]);
   return (
-    <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds}/>
+    <>
+      <SeoScript data={data.data} />
+      <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds}/>
+    </>
   )
 }
 

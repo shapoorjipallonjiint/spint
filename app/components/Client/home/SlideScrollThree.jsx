@@ -1503,11 +1503,21 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
     const sectorListRef = useRef(null);
     const [sectorSlotGeo, setSectorSlotGeo] = useState(null);
     const [sectorHover, setSectorHover] = useState(null);
+    // the icon circle is drawn once, outside the list (aligned with the curved line); the list is shifted vertically
+    // by the measured gap so the selected row sits exactly on the circle's centre
+    const sectorCircleRef = useRef(null);
+    const [sectorListShift, setSectorListShift] = useState(0);
     useLayoutEffect(() => {
         if (!isLargeScreen) return;
         const measure = () => {
             const list = sectorListRef.current;
             if (!list) return;
+            const circle = sectorCircleRef.current?.getBoundingClientRect();
+            const spot = sectorSlotRefs.current[SECTOR_ABOVE]?.querySelector("[data-circle-spot]")?.getBoundingClientRect();
+            if (circle?.height && spot?.height) {
+                const delta = circle.top + circle.height / 2 - (spot.top + spot.height / 2);
+                if (Math.abs(delta) > 0.5) setSectorListShift((v) => Math.round(v + delta));
+            }
             const lr = list.getBoundingClientRect();
             const geo = sectorSlotRefs.current.slice(0, SECTOR_ROWS).map((slot, k) => {
                 const name = slot?.querySelector("[data-slot-name]");
@@ -1515,21 +1525,11 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                 const r = name.getBoundingClientRect();
                 const cs = getComputedStyle(name);
                 return {
-    // the icon circle is drawn once, outside the list (aligned with the curved line); the list is shifted vertically
-    // by the measured gap so the selected row sits exactly on the circle's centre
-    const sectorCircleRef = useRef(null);
-    const [sectorListShift, setSectorListShift] = useState(0);
                     // text start relative to the list (left edge, or right edge in Arabic) and vertical centre
                     x: isArabic ? r.right - lr.right : r.left - lr.left,
                     y: r.top - lr.top + r.height / 2,
                     fs: (parseFloat(cs.fontSize) || 16) * SECTOR_ROW_SCALE(k - SECTOR_ABOVE),
                     fw: parseFloat(cs.fontWeight) || 400,
-            const circle = sectorCircleRef.current?.getBoundingClientRect();
-            const spot = sectorSlotRefs.current[SECTOR_ABOVE]?.querySelector("[data-circle-spot]")?.getBoundingClientRect();
-            if (circle?.height && spot?.height) {
-                const delta = circle.top + circle.height / 2 - (spot.top + spot.height / 2);
-                if (Math.abs(delta) > 0.5) setSectorListShift((v) => Math.round(v + delta));
-            }
                 };
             });
             if (geo.length === SECTOR_ROWS && geo.every(Boolean)) setSectorSlotGeo(geo);
@@ -2870,6 +2870,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                                 /* Desktop (>= 1024px): Original vertical list */
                                                 <div
                                                     ref={sectorListRef}
+                                                    style={{ transform: `translateY(${sectorListShift}px)` }}
                                                     className={`relative flex flex-row lg:flex-col 3xl:gap-1 lg:pt-5 gap-5 lg:gap-0 border-b border-white/20 lg:border-b-0 mb-5 lg:mb-0 ${isArabic ? "lg:pr-4" : "lg:pl-4"
                                                         }`}
                                                 >
@@ -2895,7 +2896,6 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                                                 onClick={() => handleSlideClick(sector.originalIndex)}
                                                                 onMouseEnter={() => setSectorHover(sector.position)}
                                                                 onMouseLeave={() => setSectorHover(null)}
-                                                    style={{ transform: `translateY(${sectorListShift}px)` }}
                                                             >
                                                                 {/* space for the icon circle (the visible circle is drawn once, below the list) */}
                                                                 {isActive && (

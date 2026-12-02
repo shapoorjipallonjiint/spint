@@ -4,6 +4,7 @@ import Index from '@/app/components/Client/services/mep/Index'
 import React from 'react'
 
 import { fetchPageMetadata } from "@/lib/pageMetadata";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin (this page's SEO fields): Arabic, falling back to English
 export const generateMetadata = () => fetchPageMetadata("/api/admin/services/mep", "ar");
@@ -20,7 +21,10 @@ const page = async() => {
   // projects picked in admin Services > Main for this page's Featured Projects section
   const featuredIds = await getFeaturedProjectIds("mep");
   return (
-    <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds}/>
+    <>
+      <SeoScript data={data.data} lang="ar" />
+      <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds}/>
+    </>
   )
 }
 

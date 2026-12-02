@@ -2,6 +2,7 @@ import Index from "@/app/components/Client/project-details-v2/Index";
 import { notFound } from "next/navigation";
 import { getVisitorCountry } from "@/lib/visitorCountry";
 import { orderKeyForCountry } from "@/lib/countryCodes";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: Projects > Edit project > SEO. Empty fields are left out, so the layout's defaults ("Shapoorji Pallonji",
 // no description) stay. Same request as the page below (same URL and options), so Next.js fetches it once.
@@ -34,7 +35,10 @@ const page = async({params, searchParams}: {params: Promise<{slug: string}>; sea
     if (!projectResponse.ok) notFound();
     const projectData = await projectResponse.json();
   return (
-    <Index data={projectData.data} nextProject={projectData.nextProject}/>
+    <>
+      <SeoScript data={projectData.data} />
+      <Index data={projectData.data} nextProject={projectData.nextProject}/>
+    </>
   )
 }
 

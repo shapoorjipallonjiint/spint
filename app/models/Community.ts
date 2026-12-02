@@ -16,6 +16,8 @@ const communitySchema = new mongoose.Schema({
 
     metaDescription: { type: String, required: true },
     metaDescription_ar: { type: String },
+    script: { type: String },
+    script_ar: { type: String },
 
     pageTitle: { type: String, required: true },
     pageTitle_ar: { type: String },

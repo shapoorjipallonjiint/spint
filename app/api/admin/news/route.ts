@@ -66,7 +66,11 @@ export async function PATCH(request: NextRequest) {
             foundNews.thumbnailAlt = body.thumbnailAlt;
             foundNews.thumbnailAlt_ar = body.thumbnailAlt_ar;
             foundNews.metaTitle = body.metaTitle;
+            foundNews.metaTitle_ar = body.metaTitle_ar;
             foundNews.metaDescription = body.metaDescription;
+            foundNews.metaDescription_ar = body.metaDescription_ar;
+            foundNews.script = body.script;
+            foundNews.script_ar = body.script_ar;
             await news.save();
             return NextResponse.json({ data: news, message: "News updated successfully" }, { status: 200 });
         }

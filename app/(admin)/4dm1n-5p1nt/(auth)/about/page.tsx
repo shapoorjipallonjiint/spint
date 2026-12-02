@@ -27,6 +27,8 @@ interface AboutFormProps {
     metaTitle_ar: string;
     metaDescription: string;
     metaDescription_ar: string;
+    script?: string;
+    script_ar?: string;
     banner: string;
     bannerAlt: string;
     bannerAlt_ar: string;
@@ -130,11 +132,11 @@ const AboutPage = () => {
     const langColumn = (column: "en" | "ar", base: string) => `${base} ${langTabs && lang !== column ? "hidden" : ""}`;
 
     const [reorderMode, setReorderMode] = useState(false);
-
-    const {
     // Fourth Section (Legacy): one tab per entry, named by its year. Every entry stays mounted (only hidden), so
     // nothing typed is lost and hidden entries are still validated and saved.
     const [legacyTab, setLegacyTab] = useState(0);
+
+    const {
         fields: firstSectionItems,
         append: firstSectionAppend,
         remove: firstSectionRemove,
@@ -281,6 +283,10 @@ const AboutPage = () => {
                 setValue("bannerAlt_ar", data.data.bannerAlt_ar);
                 setValue("metaTitle", data.data.metaTitle);
                 setValue("metaDescription", data.data.metaDescription);
+                setValue("metaTitle_ar", data.data.metaTitle_ar ?? "");
+                setValue("metaDescription_ar", data.data.metaDescription_ar ?? "");
+                setValue("script", data.data.script ?? "");
+                setValue("script_ar", data.data.script_ar ?? "");
                 setValue("firstSection", data.data.firstSection);
                 setValue("firstSection.items", data.data.firstSection.items);
                 setValue("secondSection", data.data.secondSection);
@@ -349,12 +355,6 @@ const AboutPage = () => {
         fetchAboutData();
     }, []);
 
-    return (
-        <form id={LANG_TAB_FORM_ID} className={langTabs ? "grid grid-cols-1 gap-10" : "grid grid-cols-2 gap-10"} onSubmit={handleSubmit(handleAddAbout, onInvalid)}>
-            {/*English Version */}
-            <div className={langColumn("en", "flex flex-col gap-5")}>
-                <AdminItemContainer>
-                    <Label className="" main>
     const activeLegacy = Math.min(legacyTab, Math.max(0, fourthSectionItems.length - 1));
     const addLegacyEntry = () => {
         fourthSectionAppend({ year: "", description: "", images: [], year_ar: "", description_ar: "", title: "", title_ar: "" });
@@ -403,6 +403,12 @@ const AboutPage = () => {
             </div>
         );
 
+    return (
+        <form id={LANG_TAB_FORM_ID} className={langTabs ? "grid grid-cols-1 gap-10" : "grid grid-cols-2 gap-10"} onSubmit={handleSubmit(handleAddAbout, onInvalid)}>
+            {/*English Version */}
+            <div className={langColumn("en", "flex flex-col gap-5")}>
+                <AdminItemContainer>
+                    <Label className="" main>
                         Banner
                     </Label>
                     <div className="p-5 rounded-md grid grid-cols-2 gap-5">
@@ -743,14 +749,14 @@ const AboutPage = () => {
                                     </DndContext>
                                 )}
 
+                                {!reorderMode && renderLegacyTabs("en")}
+
                                 {!reorderMode && fourthSectionItems.map((field, index) => (
                                     <div
                                         key={field.id}
                                         className={`relative rounded-lg border border-slate-200 bg-slate-50/70 p-4 pt-10 grid grid-cols-2 gap-3 ${index === activeLegacy ? "" : "hidden"}`}
                                     >
                                         <span className="absolute left-4 top-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Entry {index + 1}</span>
-                                {!reorderMode && renderLegacyTabs("en")}
-
                                         <div className="absolute top-3 right-3">
                                             <RiDeleteBinLine
                                                 onClick={() => removeLegacyEntry(index)}
@@ -972,6 +978,11 @@ const AboutPage = () => {
                         <div className="flex flex-col gap-2">
                             <Label className="font-bold">Description</Label>
                             <Input type="text" placeholder="" {...register("metaDescription")} />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <Label className="font-bold">Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored.</p>
                         </div>
                     </div>
                 </AdminItemContainer>
@@ -1251,6 +1262,8 @@ const AboutPage = () => {
                         <div>
                             <Label className="font-bold">Items</Label>
                             <div className="mt-1 flex flex-col gap-4">
+                                {renderLegacyTabs("ar")}
+
                                 {fourthSectionItems.map((field, index) => (
                                     <div
                                         key={field.id}
@@ -1262,8 +1275,6 @@ const AboutPage = () => {
                                                 onClick={() => removeLegacyEntry(index)}
                                                 className="cursor-pointer text-red-600"
                                             />
-                                {renderLegacyTabs("ar")}
-
                                         </div>
 
                                         <div className="flex flex-col gap-2">
@@ -1433,6 +1444,11 @@ const AboutPage = () => {
                         <div className="flex flex-col gap-2">
                             <Label className="font-bold">Description</Label>
                             <Input type="text" placeholder="" {...register("metaDescription")} />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <Label className="font-bold">Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script_ar")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored. Empty = the English script is used.</p>
                         </div>
                     </div>
                 </AdminItemContainer>

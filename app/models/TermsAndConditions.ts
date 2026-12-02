@@ -7,6 +7,8 @@ const termsAndConditionsSchema = new mongoose.Schema(
         metaTitle_ar: { type: String },
         metaDescription: { type: String },
         metaDescription_ar: { type: String },
+        script: { type: String },
+        script_ar: { type: String },
 
         banner: { type: String },
         bannerAlt: { type: String },

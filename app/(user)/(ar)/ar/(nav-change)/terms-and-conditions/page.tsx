@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Index from "@/app/components/Client/TermsAndConditions/Index";
+import SeoScript from "@/app/components/common/SeoScript";
 
 const getData = async () => {
   const response = await fetch(`${process.env.BASE_URL}/api/admin/terms-and-conditions`, { next: { revalidate: 60 } });
@@ -18,7 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const page = async () => {
   const data = await getData();
-  return <Index data={data} />;
+  return (
+    <>
+      <SeoScript data={data} lang="ar" />
+      <Index data={data} />
+    </>
+  );
 };
 
 export default page;

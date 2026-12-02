@@ -1,4 +1,5 @@
 import Index from "@/app/components/Client/news-details/Index"
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: the article's own SEO (News > Edit). Empty fields are left out, so the layout's defaults ("Shapoorji Pallonji", no description) stay.
 // Same request as the page below (same URL and options), so Next.js fetches it once.
@@ -26,7 +27,10 @@ const page = async({params}: {params: Promise<{slug:string}>}) => {
   ]);
 
   return (
-    <Index newsData={newsData.data} allNewsData={allNewsData.data}/>
+    <>
+      <SeoScript data={newsData.data} />
+      <Index newsData={newsData.data} allNewsData={allNewsData.data}/>
+    </>
   )
 }
 

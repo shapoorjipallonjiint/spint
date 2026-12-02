@@ -13,6 +13,8 @@ const projectSchema = new mongoose.Schema({
   metaDescription_ar: {
     type: String
   },
+  script: { type: String },
+  script_ar: { type: String },
   banner: {
     type: String,
     required: true
@@ -49,6 +51,8 @@ const projectSchema = new mongoose.Schema({
 
     metaDescription: { type: String },
     metaDescription_ar: { type: String },
+    script: { type: String },
+    script_ar: { type: String },
 
     // hidden from the website (admin eye toggle). No default: missing means visible,
     // so existing projects are not touched until toggled

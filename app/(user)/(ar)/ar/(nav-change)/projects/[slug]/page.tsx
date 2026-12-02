@@ -4,6 +4,7 @@ import { getVisitorCountry } from "@/lib/visitorCountry";
 import { orderKeyForCountry } from "@/lib/countryCodes";
 
 import { fetchPageMetadata } from "@/lib/pageMetadata";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin (this item's SEO fields): Arabic, falling back to English
 export const generateMetadata = async ({ params }: { params: Promise<{ slug: string }> }) =>
@@ -22,7 +23,10 @@ const page = async({params, searchParams}: {params: Promise<{slug: string}>; sea
     if (!projectResponse.ok) notFound();
     const projectData = await projectResponse.json();
   return (
-    <Index data={projectData.data} nextProject={projectData.nextProject}/>
+    <>
+      <SeoScript data={projectData.data} lang="ar" />
+      <Index data={projectData.data} nextProject={projectData.nextProject}/>
+    </>
   )
 }
 

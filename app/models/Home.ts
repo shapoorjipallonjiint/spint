@@ -15,6 +15,8 @@ const homeSchema = new mongoose.Schema({
     metaDescription_ar: {
         type: String,
     },
+    script: { type: String },
+    script_ar: { type: String },
     firstSection: {
         title: {
             type: String,

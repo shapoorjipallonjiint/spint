@@ -4,6 +4,7 @@ import Index from '@/app/components/Client/services/design-studio/Index'
 import React from 'react'
 
 import { fetchPageMetadata } from "@/lib/pageMetadata";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: Services > Design Studio > SEO
 export const generateMetadata = () => fetchPageMetadata("/api/admin/services/design-studio");
@@ -20,7 +21,10 @@ const page = async() => {
   // projects picked in admin Services > Main for this page's Featured Projects section
   const featuredIds = await getFeaturedProjectIds("design-studio");
   return (
-    <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds}/>
+    <>
+      <SeoScript data={data.data} />
+      <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds}/>
+    </>
   )
 }
 
