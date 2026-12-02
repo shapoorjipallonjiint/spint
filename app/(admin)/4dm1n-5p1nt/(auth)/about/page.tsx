@@ -132,6 +132,9 @@ const AboutPage = () => {
     const [reorderMode, setReorderMode] = useState(false);
 
     const {
+    // Fourth Section (Legacy): one tab per entry, named by its year. Every entry stays mounted (only hidden), so
+    // nothing typed is lost and hidden entries are still validated and saved.
+    const [legacyTab, setLegacyTab] = useState(0);
         fields: firstSectionItems,
         append: firstSectionAppend,
         remove: firstSectionRemove,
@@ -347,11 +350,59 @@ const AboutPage = () => {
     }, []);
 
     return (
-        <form id={LANG_TAB_FORM_ID} className={langTabs ? "grid grid-cols-1 gap-10" : "grid grid-cols-2 gap-10"} onSubmit={handleSubmit(handleAddAbout, showErrors)}>
+        <form id={LANG_TAB_FORM_ID} className={langTabs ? "grid grid-cols-1 gap-10" : "grid grid-cols-2 gap-10"} onSubmit={handleSubmit(handleAddAbout, onInvalid)}>
             {/*English Version */}
             <div className={langColumn("en", "flex flex-col gap-5")}>
                 <AdminItemContainer>
                     <Label className="" main>
+    const activeLegacy = Math.min(legacyTab, Math.max(0, fourthSectionItems.length - 1));
+    const addLegacyEntry = () => {
+        fourthSectionAppend({ year: "", description: "", images: [], year_ar: "", description_ar: "", title: "", title_ar: "" });
+        setLegacyTab(fourthSectionItems.length); // open the new entry
+    };
+    const removeLegacyEntry = (index: number) => {
+        fourthSectionRemove(index);
+        setLegacyTab(Math.max(0, index - 1));
+    };
+    // Submit with errors: open the first Legacy entry that has one, then the usual scroll to the first error
+    const onInvalid = (formErrors: typeof errors) => {
+        const items = formErrors.fourthSection?.items;
+        if (Array.isArray(items)) {
+            const first = items.findIndex(Boolean);
+            if (first >= 0) setLegacyTab(first);
+        }
+        showErrors();
+    };
+    const renderLegacyTabs = (column: "en" | "ar") =>
+        fourthSectionItems.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-1" role="tablist">
+                {fourthSectionItems.map((field, index) => {
+                    const year =
+                        (column === "ar" ? watch(`fourthSection.items.${index}.year_ar`) : "")?.trim() ||
+                        watch(`fourthSection.items.${index}.year`)?.trim() ||
+                        `Entry ${index + 1}`;
+                    const hasError = !!errors.fourthSection?.items?.[index];
+                    const isActive = index === activeLegacy;
+                    return (
+                        <button
+                            key={field.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => setLegacyTab(index)}
+                            className={`px-3 py-1.5 rounded-md border text-sm transition-colors cursor-pointer ${
+                                isActive
+                                    ? "bg-primary text-white border-primary"
+                                    : "bg-white text-slate-700 border-slate-200 hover:border-primary/50"
+                            } ${hasError ? "ring-2 ring-red-500" : ""}`}
+                        >
+                            {year}
+                        </button>
+                    );
+                })}
+            </div>
+        );
+
                         Banner
                     </Label>
                     <div className="p-5 rounded-md grid grid-cols-2 gap-5">
@@ -695,12 +746,14 @@ const AboutPage = () => {
                                 {!reorderMode && fourthSectionItems.map((field, index) => (
                                     <div
                                         key={field.id}
-                                        className="relative rounded-lg border border-slate-200 bg-slate-50/70 p-4 pt-10 grid grid-cols-2 gap-3"
+                                        className={`relative rounded-lg border border-slate-200 bg-slate-50/70 p-4 pt-10 grid grid-cols-2 gap-3 ${index === activeLegacy ? "" : "hidden"}`}
                                     >
                                         <span className="absolute left-4 top-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Entry {index + 1}</span>
+                                {!reorderMode && renderLegacyTabs("en")}
+
                                         <div className="absolute top-3 right-3">
                                             <RiDeleteBinLine
-                                                onClick={() => fourthSectionRemove(index)}
+                                                onClick={() => removeLegacyEntry(index)}
                                                 className="cursor-pointer text-red-600"
                                             />
                                         </div>
@@ -799,7 +852,6 @@ const AboutPage = () => {
                                                     <Controller
                                                         name={`fourthSection.items.${index}.images.${fileIndex}.image`}
                                                         control={control}
-                                                        rules={{ required: "Image is required" }}
                                                         render={({ field }) => (
                                                             <ImageUploader
                                                                 value={field.value}
@@ -818,13 +870,11 @@ const AboutPage = () => {
                                                     </div>
 
                                                     <div className="flex flex-col gap-2">
-                                                        <Label className="font-bold">Title</Label>
+                                                        <Label className="font-bold">Title (optional)</Label>
                                                         <Input
                                                             type="text"
                                                             placeholder="Title"
-                                                            {...register(`fourthSection.items.${index}.images.${fileIndex}.title`, {
-                                                                required: "Title is required",
-                                                            })}
+                                                            {...register(`fourthSection.items.${index}.images.${fileIndex}.title`)}
                                                         />
                                                         <FormError
                                                             error={errors.fourthSection?.items?.[index]?.images?.[fileIndex]?.title?.message}
@@ -854,17 +904,7 @@ const AboutPage = () => {
                                 <Button
                                     type="button"
                                     addItem
-                                    onClick={() =>
-                                        fourthSectionAppend({
-                                            year: "",
-                                            description: "",
-                                            images: [],
-                                            year_ar: "",
-                                            description_ar: "",
-                                            title: "",
-                                            title_ar: "",
-                                        })
-                                    }
+                                    onClick={addLegacyEntry}
                                 >
                                     Add Item
                                 </Button>
@@ -1214,14 +1254,16 @@ const AboutPage = () => {
                                 {fourthSectionItems.map((field, index) => (
                                     <div
                                         key={field.id}
-                                        className="relative rounded-lg border border-slate-200 bg-slate-50/70 p-4 pt-10 grid grid-cols-2 gap-3"
+                                        className={`relative rounded-lg border border-slate-200 bg-slate-50/70 p-4 pt-10 grid grid-cols-2 gap-3 ${index === activeLegacy ? "" : "hidden"}`}
                                     >
                                         <span className="absolute left-4 top-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Entry {index + 1}</span>
                                         <div className="absolute top-3 right-3">
                                             <RiDeleteBinLine
-                                                onClick={() => fourthSectionRemove(index)}
+                                                onClick={() => removeLegacyEntry(index)}
                                                 className="cursor-pointer text-red-600"
                                             />
+                                {renderLegacyTabs("ar")}
+
                                         </div>
 
                                         <div className="flex flex-col gap-2">
@@ -1301,7 +1343,6 @@ const AboutPage = () => {
                                                     <Controller
                                                         name={`fourthSection.items.${index}.images.${fileIndex}.image`}
                                                         control={control}
-                                                        rules={{ required: "Image is required" }}
                                                         render={({ field }) => (
                                                             <ImageUploader
                                                                 value={field.value}
@@ -1351,17 +1392,7 @@ const AboutPage = () => {
                                 <Button
                                     type="button"
                                     addItem
-                                    onClick={() =>
-                                        fourthSectionAppend({
-                                            year: "",
-                                            description: "",
-                                            images: [],
-                                            year_ar: "",
-                                            description_ar: "",
-                                            title: "",
-                                            title_ar: ""
-                                        })
-                                    }
+                                    onClick={addLegacyEntry}
                                 >
                                     Add Item
                                 </Button>

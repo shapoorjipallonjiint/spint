@@ -56,19 +56,36 @@ const Legacy = ({ data }) => {
   // (switching entries restarts it from the first image with a fresh timer)
   const renderEntryImages = (entry, isCurrent) => (
     <WipeSlideshow
-      items={(entry.images || [entry.image]).filter((img) => img?.image)}
+      // a slot with no picture but a title / subtitle still shows, on a placeholder
+      items={(entry.images || [entry.image]).filter(
+        (img) => img?.image || img?.title?.trim() || img?.subtitle?.trim()
+      )}
       delay={3300}
       active={isCurrent}
       isArabic={isArabic}
       renderSlide={(img, idx, isLayer) => (
         <div className={`relative w-full ${isLayer ? "h-full" : ""}`}>
-          <MotionImage
-            width={1500}
-            height={1000}
-            src={img.image}
-            alt={img.imageAlt || ""}
-            className={`object-cover w-full ${isLayer ? "h-full" : "h-[305px] xl:h-[505px] min-[1810px]:min-h-[565px]"}`}
-          />
+          {img.image ? (
+            <MotionImage
+              width={1500}
+              height={1000}
+              src={img.image}
+              alt={img.imageAlt || ""}
+              className={`object-cover w-full ${isLayer ? "h-full" : "h-[305px] xl:h-[505px] min-[1810px]:min-h-[565px]"}`}
+            />
+          ) : (
+            // no picture uploaded yet: same-size placeholder so the title / subtitle keep their place
+            <div
+              aria-hidden="true"
+              className={`w-full flex items-center justify-center bg-white/10 ${isLayer ? "h-full" : "h-[305px] xl:h-[505px] min-[1810px]:min-h-[565px]"}`}
+            >
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-white/30 -translate-y-6">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="M21 16l-5-5-9 9" />
+              </svg>
+            </div>
+          )}
           {/* bottom shade so the title/subtitle stay readable on the image */}
           <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(180deg,rgba(0,0,0,0)_43.72%,rgba(0,0,0,0.9)_100%)]" />
           <div className="absolute bottom-0 start-0 p-40px text-white">
