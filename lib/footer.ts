@@ -66,6 +66,7 @@ export const DEFAULT_FOOTER: FooterData = {
                 { label: "Sustainability", label_ar: "", href: "/sustainability" },
                 { label: "Community Engagement", label_ar: "", href: "/community-engagement" },
                 { label: "Safety & Quality", label_ar: "", href: "/quality" },
+                { label: "Accreditations", label_ar: "", href: "/accreditation" },
             ],
         },
         {
@@ -73,7 +74,7 @@ export const DEFAULT_FOOTER: FooterData = {
             title_ar: "",
             links: [
                 { label: "Press Releases", label_ar: "", href: "/press-releases" },
-                { label: "Media Coverage", label_ar: "", href: "#" },
+                { label: "Gallery", label_ar: "", href: "/gallery" },
                 { label: "Thought Leadership", label_ar: "", href: "#" },
             ],
         },
