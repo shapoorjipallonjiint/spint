@@ -997,7 +997,7 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
                                                                     Reorder items here. Click save when you&apos;re done.
                                                                 </SheetDescription> */}
                                                             </SheetHeader>
-                                                            {!item.pageTitle.includes("MEP") ? <div className="grid flex-1  gap-3 px-4">
+                                                            {!item.pageTitle.includes("MEP") ? <div className="grid flex-1 content-start gap-3 px-4">
                                                                 <AdminItemContainer>
                                                                     <Label className="" main>
                                                                         First Section
@@ -1759,7 +1759,7 @@ const ProjectForm = ({ editMode }: { editMode?: boolean }) => {
                                                                     Reorder items here. Click save when you&apos;re done.
                                                                 </SheetDescription> */}
                                                             </SheetHeader>
-                                                            <div className="grid flex-1  gap-3 px-4">
+                                                            <div className="grid flex-1 content-start gap-3 px-4">
                                                                 <AdminItemContainer>
                                                                     <Label className="" main>
                                                                         First Section
