@@ -3248,11 +3248,11 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                             <div className=" absolute container right-0 lg:right-10 3xl:right-36 bottom-[-13px] sm:bottom-auto lg:top-[max(0px,calc(112px-11.5dvh))] 3xl:top-auto">
                                 <div ref={maplegend} className="flex justify-end items-center  ">
                                     <div className="flex items-center gap-[5px] md:gap-2 me-3">
-                                        <div className="w-[10px] h-[10px] lg:w-[15px] lg:h-[15px]    pointer-events-auto rounded-full transition-all duration-500 itmbsx backdrop-blur-[4px] bg-[#30B6F9] border border-[#97DCFF] scale-85"></div>
+                                        <div className="w-[10px] h-[10px] lg:w-[13px] lg:h-[13px]    pointer-events-auto rounded-full transition-all duration-500 itmbsx backdrop-blur-[4px] bg-[#30B6F9] border border-[#97DCFF] scale-85"></div>
                                         <p className="text-paragraph font-light text-[11px] lg:text-[16px]">{legendSpGroup}</p>
                                     </div>
                                     <div className="flex items-center gap-[5px] md:gap-2">
-                                        <div className="w-[10px] h-[10px] lg:w-[15px] lg:h-[15px]    pointer-events-auto rounded-full transition-all duration-500 itmbsx backdrop-blur-[4px] bg-primary border border-white scale-85"></div>
+                                        <div className="w-[10px] h-[10px] lg:w-[13px] lg:h-[13px]    pointer-events-auto rounded-full transition-all duration-500 itmbsx backdrop-blur-[4px] bg-primary border border-white scale-85"></div>
                                         <p className="text-paragraph font-light text-[11px] lg:text-[16px]">{legendSpInternational}</p>
                                     </div>
                                 </div>
@@ -3322,7 +3322,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                                     //     ? "bg-[#30F955] shadow-[0_0_35px_#30F955,0_0_50px_rgba(0,255,136,0.6)] border border-[#97DCFF] scale-full"
                                                     //     : "bg-[#30B6F9]   border border-[#97DCFF] scale-85"
                                                     // }`}
-                                                    className={`w-[8px] h-[8px] lg:w-[15px] lg:h-[15px] group cursor-pointer relative z-20 pointer-events-auto rounded-full transition-all duration-500 itmbsx backdrop-blur-[4px] ${city.groupId === "sp-group"
+                                                    className={`w-[8px] h-[8px] lg:w-[13px] lg:h-[13px] group cursor-pointer relative z-20 pointer-events-auto rounded-full transition-all duration-500 itmbsx backdrop-blur-[4px] ${city.groupId === "sp-group"
                                                         ? activeDot === city.id
                                                             ? "bg-primary/40 shadow-[0_0_35px_rgba(239,68,68,0.9),0_0_50px_rgba(239,68,68,0.6)] border border-[#97DCFF] scale-full"
                                                             : "bg-[#30B6F9] border border-[#97DCFF] scale-85"
