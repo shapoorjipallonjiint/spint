@@ -296,21 +296,33 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
         }),
     ];
 
-    const handleServiceClick = () => {
-        console.log("Clikedd");
-        sessionStorage.setItem("servicesClicked", true);
-    };
-
+    // Back from a service page or "View All Projects": the slide, selected service and selected sector were saved on
+    // this history entry when the link was clicked (see rememberHomeSlide), so returning with the browser's Back button
+    // reopens that slide instead of the first one. Stored on the history entry (not sessionStorage) so only Back
+    // restores it, not a later visit from the logo / menu; cleared once used.
     useLayoutEffect(() => {
-        const wasServiceClicked = sessionStorage.getItem("servicesClicked");
-
-        if (!wasServiceClicked) return;
-
-        // wait one frame AFTER layout
-        requestAnimationFrame(() => {
-            updateSlides(3);
-            sessionStorage.removeItem("servicesClicked");
-        });
+        const saved = window.history.state?.homeReturn;
+        if (!saved) return;
+        const { homeReturn, ...rest } = window.history.state; // eslint-disable-line @typescript-eslint/no-unused-vars
+        window.history.replaceState(rest, "");
+        const service = tServiceData[saved.service];
+        if (Number.isInteger(saved.service) && saved.service > 0 && service) {
+            setActiveService({
+                image: service.homeImage,
+                title: service.title,
+                description: service.description,
+                link: service.link,
+                index: saved.service,
+            });
+            setActiveServiceIndex(saved.service);
+        }
+        if (Number.isInteger(saved.sector) && saved.sector > 0 && saved.sector < sectors.length) {
+            sectorWheelRef.current = { virtual: saved.sector, active: saved.sector, dir: 1 }; // no wheel rotation on load
+            setActiveIndex(saved.sector);
+            setDisplayedIndex(saved.sector);
+        }
+        if (Number.isInteger(saved.slide) && saved.slide > 0) requestAnimationFrame(() => updateSlides(saved.slide));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -1599,6 +1611,19 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
     const activeSector = sectors[displayedIndex];
     // "View All Projects" opens the projects page filtered by the sector on screen (unknown sector -> all projects)
     const sectorProjectsHref = activeSector?.slug ? `/projects?sector=${activeSector.slug}` : "/projects";
+    // before leaving for a service page / the projects page, note the slide, service and sector on the current history
+    // entry (read back on Back, above)
+    const rememberHomeSlide = () => {
+        try {
+            window.history.replaceState(
+                {
+                    ...window.history.state,
+                    homeReturn: { slide: currentIndexRef.current, service: activeServiceIndex, sector: displayedIndex },
+                },
+                "",
+            );
+        } catch {}
+    };
     const [prevImage, setPrevImage] = useState(null);
     useEffect(() => {
         setPrevImage(activeService?.image);
@@ -2492,7 +2517,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                                     >
                                                         <LangLink
                                                             href={isDesktop ? `services/${serviceUrlSegment(service.link)}` : "#"}
-                                                            onClick={() => handleServiceClick()}
+                                                            onClick={rememberHomeSlide}
                                                         >
                                                             <p
                                                                 className={`${activeServiceIndex === index
@@ -2729,7 +2754,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
 
                                     <LangLink
                                         href={serviceHref(activeService?.link)}
-                                        onClick={() => handleServiceClick()}
+                                        onClick={rememberHomeSlide}
                                     >
                                         <h3 className="text-[20px] lg:text-29 leading-[1.344827586206897] font-light text-black lg:text-white">
                                             {activeService?.title}
@@ -3064,6 +3089,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                     >
                                         <LangLink
                                             href={sectorProjectsHref}
+                                            onClick={rememberHomeSlide}
                                             className="flex items-center gap-2 uppercase font-light text-[14px] text-white"
                                         >
                                             View All Projects
@@ -3165,7 +3191,7 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                             }
                                         </div>
                                         <div className="hidden lg:block tlnits px-15 py-6 xl:pt-[42px] xl:pb-[49px] group cursor-pointer">
-                                            <LangLink href={sectorProjectsHref} className="flex items-center gap-2">
+                                            <LangLink href={sectorProjectsHref} onClick={rememberHomeSlide} className="flex items-center gap-2">
                                                 View All Projects
                                                 <Image
                                                     width={27}

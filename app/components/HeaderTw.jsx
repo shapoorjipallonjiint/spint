@@ -27,7 +27,7 @@ const sections = [
   { id: "section7", label: "PEOPLE" },
 ];
 
-const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }) => {
+const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials, skipIntro = false }) => {
   const isArabic = useIsPreferredLanguageArabic();
   const headerRef = useRef(null);
   const navItemsRef = useRef([]);
@@ -151,6 +151,12 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
         ease: "Power3.easeInOut",
       },
     );
+
+    // back on the home page via the browser's Back button: show the sidebar in its final state, no intro
+    if (skipIntro) {
+      tl.progress(1);
+      gsap.set(".hdr-arrow-intro", { animation: "none", opacity: 1 }); // the arrow's CSS fade-in
+    }
   }, []);
 
   const [logostatus, setLogostatus] = useState(false);
@@ -613,7 +619,7 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
                       height={35}
                       className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0
                group-hover:scale-110 transition-transform duration-300 ease-in-out
-               animate-[scaleFade_0.8s_ease-out_forwards] [animation-delay:1.5s] ${
+               hdr-arrow-intro animate-[scaleFade_0.8s_ease-out_forwards] [animation-delay:1.5s] ${
                  activeSection === "section7" ? "rotate-180 duration-500" : ""
                } `}
                     />
