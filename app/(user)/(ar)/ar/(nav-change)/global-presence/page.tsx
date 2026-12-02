@@ -1,5 +1,10 @@
 import Index from '@/app/components/Client/GlobalPresence/Index'
 
+import { fetchPageMetadata } from "@/lib/pageMetadata";
+
+// SEO from admin (this page's SEO fields): Arabic, falling back to English
+export const generateMetadata = () => fetchPageMetadata("/api/admin/global-presence", "ar");
+
 const page = async() => {
   const response = await fetch(`${process.env.BASE_URL}/api/admin/global-presence`, { next: { revalidate: 60 } });
   const data = await response.json();

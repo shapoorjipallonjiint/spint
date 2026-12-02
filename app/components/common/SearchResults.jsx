@@ -1,6 +1,7 @@
 "use client";
 
 import LangLink from "@/lib/LangLink";
+import { serviceHref } from "@/lib/serviceRegistry";
 
 // Groups /api/search results by type so users can tell projects, services and press releases apart.
 // Results keep the API's relevance order inside each group.
@@ -18,7 +19,7 @@ const GROUPS = [
         label: "Services",
         label_ar: "الخدمات",
         match: (item) => item?.type === "service",
-        href: (item) => `/services/${item.item.link}`,
+        href: (item) => serviceHref(item.item.link),
         title: (item, isArabic) => pickTitle(item.item?.title, item.item?.title_ar, isArabic),
     },
     {

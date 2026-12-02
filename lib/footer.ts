@@ -56,7 +56,7 @@ export const DEFAULT_FOOTER: FooterData = {
                 { label: "Interior Fit-out", label_ar: "", href: "/services/interior-design" },
                 { label: "Facade", label_ar: "", href: "/services/facade" },
                 { label: "Facilities Management", label_ar: "", href: "/services/integrated-facility-management" },
-                { label: "Water", label_ar: "", href: "/services/water" },
+                { label: "Water", label_ar: "", href: "/services/water-systems" },
             ],
         },
         {

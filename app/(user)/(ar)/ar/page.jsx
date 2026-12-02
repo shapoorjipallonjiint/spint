@@ -1,6 +1,11 @@
 import HomeV2 from "@/app/components/Client/home/HomeV2";
 import { fetchFooter } from "@/lib/footer";
 
+import { fetchPageMetadata } from "@/lib/pageMetadata";
+
+// SEO from admin (this page's SEO fields): Arabic, falling back to English
+export const generateMetadata = () => fetchPageMetadata("/api/admin/home", "ar");
+
 const page = async () => {
     // "Stay Connected" icons use the same socials as the footer (admin > Footer)
     const footer = await fetchFooter();

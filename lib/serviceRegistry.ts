@@ -1,5 +1,5 @@
-// The 7 services, identified by a fixed slug (= their page URL /services/<slug> and the `link` field stored on each
-// service document). Used by the show/hide feature (admin Services > Main) and everywhere services are listed.
+// The 7 services, identified by a fixed slug (= the `link` field stored on each service document, and their page URL
+// /services/<slug> unless SERVICE_URL_SEGMENTS below gives another one). Used by the show/hide feature (admin Services > Main) and everywhere services are listed.
 export const SERVICE_REGISTRY = [
   { slug: "engineering-construction", name: "Engineering & Construction", adminHref: "/4dm1n-5p1nt/services/engineering-and-construction" },
   { slug: "mep", name: "MEP", adminHref: "/4dm1n-5p1nt/services/mep" },
@@ -12,16 +12,42 @@ export const SERVICE_REGISTRY = [
 
 export type ServiceSlug = (typeof SERVICE_REGISTRY)[number]["slug"];
 
+// service collection (the `type` the services / search APIs return) -> its fixed slug. The APIs use this instead of
+// the `link` stored on the document, which is free text in admin and has held wrong values ("Mechanical, Electrical &
+// Plumbing", "water-systems"), breaking the service URLs and the show/hide + order keys.
+export const SERVICE_SLUG_BY_TYPE: Record<string, ServiceSlug> = {
+  Engineering: "engineering-construction",
+  Mep: "mep",
+  InteriorDesign: "interior-design",
+  Facade: "facade",
+  IntegratedFacilityManagement: "integrated-facility-management",
+  Water: "water",
+  DesignStudio: "design-studio",
+};
+
 export const SERVICE_SLUGS: string[] = SERVICE_REGISTRY.map((s) => s.slug);
 
 export const isKnownServiceSlug = (slug: unknown): slug is ServiceSlug =>
   typeof slug === "string" && SERVICE_SLUGS.includes(slug);
 
-// "/services/mep", "/ar/services/mep/", "mep" -> "mep" (null when it is not a service link)
+// Services whose page URL differs from their slug (SEO rename; the old URL 301s to the new one in next.config.ts).
+// The slug stays the internal key (visibility, order, featured projects, the stored `link`), only the URL changes.
+const SERVICE_URL_SEGMENTS: Partial<Record<ServiceSlug, string>> = { water: "water-systems" };
+
+// "water" -> "water-systems", "mep" -> "mep": the /services/<segment> part of a service's page URL
+export const serviceUrlSegment = (slug?: string | null) =>
+  (slug && SERVICE_URL_SEGMENTS[slug as ServiceSlug]) || String(slug ?? "");
+
+// "water" -> "/services/water-systems"
+export const serviceHref = (slug?: string | null) => `/services/${serviceUrlSegment(slug)}`;
+
+// "/services/mep", "/ar/services/mep/", "mep" -> "mep"; "/services/water-systems" -> "water" (null when it is not a
+// service link)
 export const serviceSlugFromHref = (href?: string | null) => {
   if (!href) return null;
   const match = String(href).match(/(?:^|\/)services\/([a-z0-9-]+)/);
-  const slug = match ? match[1] : String(href).replace(/^\/+|\/+$/g, "");
+  const segment = match ? match[1] : String(href).replace(/^\/+|\/+$/g, "");
+  const slug = (Object.keys(SERVICE_URL_SEGMENTS) as ServiceSlug[]).find((s) => SERVICE_URL_SEGMENTS[s] === segment) ?? segment;
   return isKnownServiceSlug(slug) ? slug : null;
 };
 
