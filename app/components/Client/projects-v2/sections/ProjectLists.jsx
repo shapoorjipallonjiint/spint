@@ -11,6 +11,7 @@ import useIsPreferredLanguageArabic from "@/lib/getPreferredLanguage";
 import { useApplyLang } from "@/lib/applyLang";
 import { slugify } from "@/lib/slugify";
 import { orderKeyForCountry } from "@/lib/countryCodes";
+import { applyProjectOrder } from "@/lib/projectOrder";
 import { useServiceVisibility } from "@/contexts/serviceVisibility";
 import ProjectCard from "./ProjectCard";
 import ProjectCardV2 from "./ProjectCardV2";
@@ -111,12 +112,6 @@ const ProjectLists = ({ sectorData, countryData, serviceData, data, visitorCount
     }, [countryData, selectedCountry]);
 
     const activeOrder = savedOrderFor(filterOrderKey) || savedOrderFor(orderKeyForCountry(visitorCountry));
-    const activeOrderKey = activeOrder?.key || "";
-    // position of each project in that order, as arranged in the CMS
-    const activeOrderRank = useMemo(
-        () => new Map((activeOrder?.projectIds || []).map((id, i) => [String(id), i])),
-        [activeOrder]
-    );
 
     // ---------- filtering (by ids / English status, independent of the page language) ----------
     const filteredItems = useMemo(() => {
@@ -134,17 +129,15 @@ const ProjectLists = ({ sectorData, countryData, serviceData, data, visitorCount
                 return true;
             });
 
-        // that country's (or Africa's) projects first in its CMS order, then everything else in the global order.
-        // projects not yet placed in that order follow the placed ones, in global order. no saved order = unchanged.
-        const isPriorityItem = (item) =>
-            !!activeOrderKey && orderKeyForCountry(item?.secondSection?.location?.code) === activeOrderKey;
-        const rank = (item) => activeOrderRank.get(String(item?._id)) ?? Number.MAX_SAFE_INTEGER;
-        const priorityItems = matched.filter(isPriorityItem).sort((a, b) => rank(a) - rank(b));
-
-        return [...priorityItems, ...matched.filter((item) => !isPriorityItem(item))].map(
-            (item) => translatedById.get(String(item?._id)) || item
-        );
-    }, [data, tData, selectedSector, selectedStatus, selectedCountry, selectedService, activeOrderKey, activeOrderRank]);
+        // that country's (or Africa's) projects first in its CMS order, then everything else in the global order
+        // (lib/projectOrder, shared with the project page's "Next Project" so both follow the same sequence)
+        return applyProjectOrder(
+            matched,
+            activeOrder,
+            (item) => String(item?._id),
+            (item) => item?.secondSection?.location?.code,
+        ).map((item) => translatedById.get(String(item?._id)) || item);
+    }, [data, tData, selectedSector, selectedStatus, selectedCountry, selectedService, activeOrder]);
 
     const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
     const currentPage = Math.min(requestedPage, totalPages);
