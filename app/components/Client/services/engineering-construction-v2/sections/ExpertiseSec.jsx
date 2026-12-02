@@ -28,45 +28,38 @@ gsap.registerPlugin(ScrollTrigger);
 // Created once, outside the component (creating it inside re-creates the component every render)
 const MotionImage = motion.create(Image);
 
-// Owns its ref + useScroll, so the target is always mounted when the hook runs
+// Owns its ref + useScroll, so the target is always mounted when the hook runs.
+// The frame has the fixed height; the image is PARALLAX px taller at both ends, so moving it by up to
+// +/-PARALLAX never shows the background above or below it.
+const PARALLAX = 60;
 const ParallaxImage = ({ src, alt }) => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const y = useTransform(scrollYProgress, [0, 1], [-150, 150]);
+  const y = useTransform(scrollYProgress, [0, 1], [-PARALLAX, PARALLAX]);
 
   return (
-    <div className="relative overflow-hidden shadow-2xl" ref={ref}>
+    <div
+      className="relative overflow-hidden shadow-2xl h-[350px] lg:h-[460px] xl:h-[555px] 3xl:h-[580px]"
+      ref={ref}
+    >
       <MotionImage
         width={900}
         height={700}
-        style={{ y }}
+        style={{ y, top: -PARALLAX, height: `calc(100% + ${PARALLAX * 2}px)` }}
         src={src}
         alt={alt}
-        className="w-full h-[350px] lg:h-[460px] xl:h-[555px] 3xl:h-[580px] object-cover"
+        className="absolute inset-x-0 w-full object-cover"
       />
     </div>
   );
 };
 
-// Tailwind `lg` = 1024px. Below this we show the accordion.
+// Tailwind `lg` = 1024px. Below it the accordion shows, from it the slider. Both are rendered and CSS
+// (lg:hidden / hidden lg:block) picks one, so the section has its final height from the first paint.
 const DESKTOP_QUERY = "(min-width: 1024px)";
-
-const useIsDesktop = () => {
-  const [isDesktop, setIsDesktop] = useState(null); // null until mounted (avoids hydration mismatch)
-
-  useEffect(() => {
-    const mql = window.matchMedia(DESKTOP_QUERY);
-    const update = () => setIsDesktop(mql.matches);
-    update();
-    mql.addEventListener("change", update);
-    return () => mql.removeEventListener("change", update);
-  }, []);
-
-  return isDesktop;
-};
 
 const ExpertiseSec = ({ data }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -76,35 +69,46 @@ const ExpertiseSec = ({ data }) => {
   const sectionRef = useRef(null);
   const headerRefs = useRef([]);
   const isArabic = useIsPreferredLanguageArabic();
-  const isDesktop = useIsDesktop();
   const t = useApplyLang(data);
 
-  // autoplay starts only once the section has scrolled into view (Swiper starts it on init, so hold it until then)
+  // autoplay starts only once the section has scrolled into view (Swiper starts it on init, so hold it until then),
+  // and only while the slider is the visible layout (desktop)
   const isInView = useInView(sectionRef, { once: true, amount: 0.45 });
   useEffect(() => {
     if (!imageSwiper?.autoplay) return;
-    if (isInView) imageSwiper.autoplay.start();
-    else imageSwiper.autoplay.stop();
+    const mql = window.matchMedia(DESKTOP_QUERY);
+    const sync = () => {
+      if (imageSwiper.destroyed) return;
+      if (isInView && mql.matches) imageSwiper.autoplay.start();
+      else imageSwiper.autoplay.stop();
+    };
+    sync();
+    mql.addEventListener("change", sync);
+    return () => mql.removeEventListener("change", sync);
   }, [imageSwiper, isInView]);
 
+  // reveal overlay: the tween and its ScrollTrigger live in a gsap context, reverted when the section unmounts
+  // (client-side navigation) or the language flips, so no stale triggers are left behind
   useEffect(() => {
-    if (!sectionRef.current) return;
-
-    const overlay = sectionRef.current.querySelector(".reveal-overlay4");
-    if (!overlay) return;
-
-    gsap.set(overlay, { xPercent: 0 });
-
-    gsap.to(overlay, {
-      xPercent: isArabic ? -100 : 100,
-      duration: 2.7,
-      ease: "expo.out",
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top 50%",
-        toggleActions: "play none none none",
-      },
-    });
+    const section = sectionRef.current;
+    if (!section) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".reveal-overlay4",
+        { xPercent: 0 },
+        {
+          xPercent: isArabic ? -100 : 100,
+          duration: 2.7,
+          ease: "expo.out",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 50%",
+            toggleActions: "play none none none",
+          },
+        },
+      );
+    }, section);
+    return () => ctx.revert();
   }, [isArabic]);
 
   // Parallax for shape
@@ -144,7 +148,8 @@ const ExpertiseSec = ({ data }) => {
           alt=""
         />
       </div>
-      <div className="container">
+      {/* relative z-10: keeps the text above the decorative shape lines (absolute, drawn earlier) */}
+      <div className="container relative z-10">
         {/* Header */}
         <div className="mb-6 lg:mb-50px">
           <H2Title
@@ -164,9 +169,8 @@ const ExpertiseSec = ({ data }) => {
         </div>
 
         {/* ============ TABLET & BELOW: ACCORDION ============ */}
-        {isDesktop === false && (
-          <div
-            className="relative z-10 border-t border-white/30"
+        <div
+            className="lg:hidden relative z-10 border-t border-white/30"
             dir={isArabic ? "rtl" : "ltr"}
           >
             {t.items.map((item, index) => {
@@ -245,11 +249,9 @@ const ExpertiseSec = ({ data }) => {
               );
             })}
           </div>
-        )}
 
         {/* ============ DESKTOP (lg+): SWIPER LAYOUT ============ */}
-        {isDesktop === true && (
-          <div className="relative">
+        <div className="hidden lg:block relative">
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)] gap-8 lg:gap-10 xl:gap-12 3xl:gap-[50px]">
               {/* Image Section - Swiper */}
               <motion.div
@@ -372,7 +374,6 @@ const ExpertiseSec = ({ data }) => {
               </motion.div>
             </div>
           </div>
-        )}
       </div>
     </section>
   );

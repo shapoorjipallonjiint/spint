@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ChevronRight, ExternalLink, Home, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANG_TAB_FORM_ID, useAdminLangTab, type AdminLang } from "@/contexts/adminLangTab";
+import AdminSearch from "./AdminSearch";
 
 const LANG_TABS: { value: AdminLang; code: string; label: string; native?: string }[] = [
     { value: "en", code: "EN", label: "English" },
@@ -192,6 +193,8 @@ const AdminTopBar = () => {
 
             {/* RIGHT: view the website; with tabs, Submit (saves both languages) */}
             <div className="flex items-center justify-end gap-2">
+                {/* CMS search palette (Ctrl / ⌘ + K) */}
+                <AdminSearch />
                 <a
                     href="/"
                     target="_blank"

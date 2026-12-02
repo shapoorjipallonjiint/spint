@@ -5,47 +5,32 @@ import { useState } from "react";
 import SearchResults from "@/app/components/common/SearchResults";
 import Image from "next/image";
 import useIsPreferredLanguageArabic from "@/lib/getPreferredLanguage";
+import { useSiteSearch, searchHref } from "@/hooks/useSiteSearch";
+import { useRouter } from "next/navigation";
 
 const HomeMobileNavbarSearch = ({ isOpen, onClose, navbarClose }) => {
   const [openSubmenu, setOpenSubmenu] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(false);
   const isArabic = useIsPreferredLanguageArabic();
+  const router = useRouter();
+  // live results while typing (was: only on Enter), over the cached site index; see hooks/useSiteSearch
+  const { results: result, loading, status: searchStatus, load: loadSearch } = useSiteSearch(searchQuery);
 
   const toggleSubmenu = (title) => {
     setOpenSubmenu(openSubmenu === title ? null : title);
   };
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    const normalizedQuery = searchQuery.trim().replace(/\s+/g, " ");
-    if (!normalizedQuery) {
-      setResult(null);
-      return;
-    }
-    try {
-      setLoading(true);
-      const res = await fetch("/api/search", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ searchQuery: normalizedQuery }),
-      });
-
-      const data = await res.json();
-
-      if (data.success) {
-        console.log(data)
-        setResult(data.data);
-      }
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setLoading(false);
-    }
+  // Enter / the search icon: open the best match
+  const handleSearch = (e) => {
+    e?.preventDefault?.();
+    const best = result?.[0];
+    if (!best) return;
+    router.push(searchHref(best.href, isArabic));
+    onClose?.();
+    navbarClose?.();
+    setSearchQuery("");
   };
+
 
   /* animations */
   const menuVariants = {
@@ -98,7 +83,7 @@ const HomeMobileNavbarSearch = ({ isOpen, onClose, navbarClose }) => {
             {/* CLOSE */}
             <div className={`absolute ${isArabic ? "left-5" : "right-5"} top-5`}>
               <button
-                onClick={() => { onClose(); setResult(null); navbarClose(null) }}
+                onClick={() => { onClose(); setSearchQuery(""); navbarClose(null) }}
                 className="w-10 h-10 flex items-center justify-center"
               >
                 <div className="relative w-6 h-6">
@@ -123,6 +108,7 @@ const HomeMobileNavbarSearch = ({ isOpen, onClose, navbarClose }) => {
                       name="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
+                      onFocus={() => loadSearch()}
                       type="text"
                       placeholder="Search Website"
                       className={`w-full h-full ${isArabic ? "pr-4 pl-10" : "pl-4 pr-10"} text-sm
@@ -164,8 +150,9 @@ const HomeMobileNavbarSearch = ({ isOpen, onClose, navbarClose }) => {
                     <div className="overflow-hidden h-full">
                       <SearchResults
                         result={result}
+                        error={searchStatus === "error" && Boolean(searchQuery.trim())}
                         isArabic={isArabic}
-                        onSelect={() => { onClose?.(); navbarClose?.(); setResult(null) }}
+                        onSelect={() => { onClose?.(); navbarClose?.(); setSearchQuery("") }}
                       />
                     </div>)}
                 </div>

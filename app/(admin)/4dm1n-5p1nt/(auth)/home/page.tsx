@@ -28,6 +28,8 @@ interface HomeFormProps {
 
     metaDescription: string;
     metaDescription_ar?: string;
+    script?: string;
+    script_ar?: string;
 
     firstSection: {
         title: string;
@@ -389,8 +391,7 @@ const Home = () => {
                 const data = await response.json();
                 toast.success(data.message);
             }
-        } catch (error) {
-            console.log("Error in adding home", error);
+        } catch {
             toast.error("Failed to update home data");
         }
     };
@@ -404,6 +405,10 @@ const Home = () => {
                 const data = await response.json();
                 setValue("metaTitle", data.data.metaTitle);
                 setValue("metaDescription", data.data.metaDescription);
+                setValue("metaTitle_ar", data.data.metaTitle_ar ?? "");
+                setValue("metaDescription_ar", data.data.metaDescription_ar ?? "");
+                setValue("script", data.data.script ?? "");
+                setValue("script_ar", data.data.script_ar ?? "");
                 setValue("firstSection", data.data.firstSection);
                 setValue("firstSection.rotatingVideos", data.data.firstSection?.rotatingVideos || []);
                 setValue("secondSection", data.data.secondSection);
@@ -1298,6 +1303,11 @@ const Home = () => {
                             <Label className="font-bold">Description</Label>
                             <Input type="text" placeholder="" {...register("metaDescription")} />
                         </div>
+                        <div className="flex flex-col gap-2">
+                            <Label className="font-bold">Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored.</p>
+                        </div>
                     </div>
                 </AdminItemContainer>
             </div>
@@ -1875,6 +1885,11 @@ const Home = () => {
                         <div className="flex flex-col gap-2">
                             <Label className="font-bold">Description</Label>
                             <Input type="text" placeholder="" {...register("metaDescription_ar")} />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <Label className="font-bold">Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script_ar")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored. Empty = the English script is used.</p>
                         </div>
                     </div>
                 </AdminItemContainer>

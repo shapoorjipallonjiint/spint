@@ -185,7 +185,6 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
     ];
 
     const handleServiceClick = () => {
-        console.log("Clikedd");
         sessionStorage.setItem("servicesClicked", true);
     };
 
@@ -343,7 +342,6 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
     }, []);
 
     const playEntryAnimation = (index) => {
-        console.log("Calleddddd", index);
         gsap.set([ttbxsRef.current, rightSecRef.current, leftSecRef.current], {
             x: 0,
             opacity: 1,
@@ -737,7 +735,6 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                     );
                 break;
             case 4:
-                console.log("Section4 called");
                 e1.set(talenttitle.current, { opacity: 0, x: 0 })
                     .set(talentlist.current, { opacity: 0, x: 0 })
                     .set(talentimage.current, { opacity: 0, x: 0, width: "0%" })

@@ -133,7 +133,6 @@ export default function MapSectionPage() {
         l.name?.toLowerCase().includes(spInternationalSearch.toLowerCase())
     );
 
-                console.log(locations, "locs");
     /* ---------------- UI ---------------- */
 
     return (

@@ -1,5 +1,6 @@
 import Index from '@/app/components/Client/projects-v2/Index'
 import { getVisitorCountry } from '@/lib/visitorCountry'
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: Projects > Main > SEO. Empty fields are left out, so the layout's defaults ("Shapoorji Pallonji",
 // no description) stay. Same request as the page below (same URL and options), so Next.js fetches it once.
@@ -42,7 +43,10 @@ const page = async({ searchParams }: { searchParams: Promise<{ geo?: string | st
     ]);
 
   return (
-    <Index data={projectData.data} sectorData={sectorData.data} countryData={countryData.data} serviceData={(serviceData.data || []).filter((s: { hidden?: boolean }) => !s.hidden)} visitorCountry={visitorCountry} projectOrders={orderData.data} countryFilterOrder={countryOrderData?.data?.order || []}/>
+    <>
+      <SeoScript data={projectData.data} />
+      <Index data={projectData.data} sectorData={sectorData.data} countryData={countryData.data} serviceData={(serviceData.data || []).filter((s: { hidden?: boolean }) => !s.hidden)} visitorCountry={visitorCountry} projectOrders={orderData.data} countryFilterOrder={countryOrderData?.data?.order || []}/>
+    </>
   )
 }
 

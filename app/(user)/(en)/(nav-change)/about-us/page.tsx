@@ -1,5 +1,6 @@
 import Index from '@/app/components/Client/about/Index'
 import React from 'react'
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: About > SEO. Empty fields are left out, so the layout's defaults ("Shapoorji Pallonji", no description) stay.
 // Same request as the page below (same URL and options), so Next.js fetches it once.
@@ -22,7 +23,10 @@ const page = async() => {
   const response = await fetch(`${process.env.BASE_URL}/api/admin/about`, { next: { revalidate: 60 } });
   const data = await response.json();
   return (
-    <Index data={data.data}/>
+    <>
+      <SeoScript data={data.data} />
+      <Index data={data.data}/>
+    </>
   )
 }
 

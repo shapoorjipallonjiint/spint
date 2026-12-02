@@ -8,7 +8,6 @@ import Environmental from "./sections/Environmental";
 // import ImgPointsComponent from "@/app/components/common/ImgPointsComponent";
 // import { environmentalData } from "./sections/data";
 const QualitySafety = ({ data }) => {
-    console.log(data, "hse");
     return (
         <>
             <Banner title={data.pageTitle} image={data.banner} imageAlt={data.bannerAlt} data={data} />

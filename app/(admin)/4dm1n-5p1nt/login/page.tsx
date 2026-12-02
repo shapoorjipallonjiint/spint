@@ -29,8 +29,7 @@ export default function AdminLogin() {
         return; // keep the spinner while the dashboard loads
       }
       setError(data.message || "Invalid credentials");
-    } catch (err) {
-      console.log(err);
+    } catch {
       setError("An error occurred during login");
     }
     setLoading(false);

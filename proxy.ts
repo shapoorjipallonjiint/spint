@@ -25,7 +25,6 @@
 //       await jose.jwtVerify(token, secret);
 //       return NextResponse.next();
 //     } catch (error) {
-//       console.log(error);
 //       return NextResponse.redirect(new URL("/4dm1n-5p1nt/login", request.url));
 //     }
 //   }

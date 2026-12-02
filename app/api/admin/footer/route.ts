@@ -14,8 +14,7 @@ export async function GET() {
             { data: footer ? normalizeFooter(footer) : DEFAULT_FOOTER, message: "Footer fetched successfully" },
             { status: 200 }
         );
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -34,8 +33,7 @@ export async function PATCH(request: NextRequest) {
         revalidateTag(FOOTER_TAG, "max");
         revalidatePath("/", "layout");
         return NextResponse.json({ data: normalizeFooter(footer), message: "Footer updated successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

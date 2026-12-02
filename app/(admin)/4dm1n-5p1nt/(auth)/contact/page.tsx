@@ -21,6 +21,8 @@ interface ContactFormProps {
     metaTitle_ar?: string;
     metaDescription: string;
     metaDescription_ar?: string;
+    script?: string;
+    script_ar?: string;
 
     pageTitle: string;
     pageTitle_ar?: string;
@@ -223,8 +225,7 @@ const ContactPage = () => {
                 const errorData = await response.json();
                 toast.error(errorData.message || "Failed to update contact information");
             }
-        } catch (error) {
-            console.log("Submit error", error);
+        } catch {
             toast.error("An error occurred while submitting the form");
         }
     };
@@ -236,8 +237,7 @@ const ContactPage = () => {
                 const res = await response.json();
                 reset(res.data);
             }
-        } catch (error) {
-            console.log("Fetch error", error);
+        } catch {
             toast.error("Failed to load contact information");
         }
     };
@@ -409,6 +409,11 @@ const ContactPage = () => {
                         <div className="flex flex-col gap-2">
                             <Label className="font-bold">Description</Label>
                             <Input {...register("metaDescription")} />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <Label className="font-bold">Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored.</p>
                         </div>
                     </div>
                 </AdminItemContainer>
@@ -583,6 +588,11 @@ const ContactPage = () => {
                         <div className="flex flex-col gap-2">
                             <Label className="font-bold">Description</Label>
                             <Input {...register("metaDescription_ar")} />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <Label className="font-bold">Script</Label>
+                            <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script_ar")} />
+                            <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored. Empty = the English script is used.</p>
                         </div>
                     </div>
                 </AdminItemContainer>

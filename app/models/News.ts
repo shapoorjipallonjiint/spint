@@ -13,6 +13,8 @@ const newsSchema = new mongoose.Schema({
     metaDescription_ar:{
         type:String,
     },
+    script: { type: String },
+    script_ar: { type: String },
     title:{
         type:String,
         required:true
@@ -78,6 +80,8 @@ const newsSchema = new mongoose.Schema({
         metaDescription_ar:{
             type:String,
         },
+        script: { type: String },
+        script_ar: { type: String },
     }]
 })
 

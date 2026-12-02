@@ -12,8 +12,7 @@ export async function GET() {
             return NextResponse.json({ message: "Community not found" }, { status: 404 });
         }
         return NextResponse.json({ data: community, message: "Community fetched successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -56,8 +55,7 @@ export async function PATCH(request: NextRequest) {
             { data: community, message: "Community updated successfully" },
             { status: 200 }
         );
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

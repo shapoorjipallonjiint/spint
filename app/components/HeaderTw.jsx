@@ -27,7 +27,7 @@ const sections = [
   { id: "section7", label: "PEOPLE" },
 ];
 
-const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }) => {
+const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials, skipIntro = false }) => {
   const isArabic = useIsPreferredLanguageArabic();
   const headerRef = useRef(null);
   const navItemsRef = useRef([]);
@@ -151,6 +151,12 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
         ease: "Power3.easeInOut",
       },
     );
+
+    // back on the home page via the browser's Back button: show the sidebar in its final state, no intro
+    if (skipIntro) {
+      tl.progress(1);
+      gsap.set(".hdr-arrow-intro", { animation: "none", opacity: 1 }); // the arrow's CSS fade-in
+    }
   }, []);
 
   const [logostatus, setLogostatus] = useState(false);
@@ -160,7 +166,6 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
   const [mobileMenuOpenSearch, setMobileMenuOpenSearch] = useState(false);
 
   const length = activeSection.length;
-  console.log(activeSection[length - 1]);
 
   useEffect(() => {
     const lastValue = Number(activeSection[activeSection.length - 1]);
@@ -173,12 +178,10 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
     setMobileDarkHeader(lastValue == 6 || lastValue == 3);
   }, [activeSection]);
 
-  console.log(logostatus);
   const nextSection = sections.find(
     (section) =>
       section.id === `section${parseInt(activeSection[length - 1]) + 1}`,
   );
-  console.log(nextSection);
   const scrollStep = 700;
   const scrollLock = useRef(false);
 
@@ -190,7 +193,6 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
       scrollLock.current = false;
     }, 1800);
 
-    console.log("clicked", sectionId);
 
     switch (sectionId) {
       case "section1":
@@ -413,7 +415,6 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
                       href={`#${section.id}`}
                       onClick={(e) => {
                         e.preventDefault();
-                        console.log("click is happening");
                         handleScroll(section.id);
                       }}
                       style={{ opacity }}
@@ -618,7 +619,7 @@ const HeaderTw = ({ activeSection, setActiveSection, setIndexToScroll, socials }
                       height={35}
                       className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0
                group-hover:scale-110 transition-transform duration-300 ease-in-out
-               animate-[scaleFade_0.8s_ease-out_forwards] [animation-delay:1.5s] ${
+               hdr-arrow-intro animate-[scaleFade_0.8s_ease-out_forwards] [animation-delay:1.5s] ${
                  activeSection === "section7" ? "rotate-180 duration-500" : ""
                } `}
                     />

@@ -110,7 +110,8 @@ useEffect(() => {
     if (window.innerWidth < 1024) {
       setWrapperHeight("auto");
     } else {
-      setWrapperHeight(`${itemCount * 100 + 100}vh`);
+      // pinned scroll distance: 60vh of page scroll per focus area (was 100vh; faster inner scrolling)
+      setWrapperHeight(`${itemCount * 60 + 100}vh`);
     }
   }
 

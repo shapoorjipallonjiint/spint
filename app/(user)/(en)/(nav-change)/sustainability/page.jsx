@@ -1,4 +1,5 @@
 import Index from "@/app/components/Client/Sustainability/Index";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: Sustainability > SEO. Empty fields are left out, so the layout's defaults ("Shapoorji Pallonji", no description) stay.
 // Same request as the page below (same URL and options), so Next.js fetches it once.
@@ -23,7 +24,12 @@ const page = async () => {
     { next: { revalidate: 60 } },
   );
   const data = await response.json();
-  return <Index data={data.data} />;
+  return (
+    <>
+      <SeoScript data={data.data} />
+      <Index data={data.data} />
+    </>
+  );
 };
 
 export default page;

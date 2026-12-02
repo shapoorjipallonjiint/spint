@@ -17,9 +17,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 const DiversitySection = ({ data }) => {
   const t = useApplyLang(data);
-  console.log(t)
-  console.log('dd')
-  console.log(data)
   const MotionImage = motion.create(Image)
   const isArabic = useIsPreferredLanguageArabic();
   const { title, subtitle, images } = t;

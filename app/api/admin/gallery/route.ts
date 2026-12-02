@@ -27,8 +27,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({data:toUpdateGallery,message:"Gallery fetched successfully"}, { status: 200 });
         }
         return NextResponse.json({data:gallery,message:"Gallery fetched successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -59,8 +58,7 @@ export async function POST(request: NextRequest) {
             await gallery.save();
             return NextResponse.json({message:"Gallery updated successfully"}, { status: 200 });
         }
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -86,8 +84,7 @@ export async function PATCH(request: NextRequest) {
         toUpdateGallery.title_ar = body.name_ar;
         await gallery.save();
         return NextResponse.json({message:"Gallery item updated successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -111,8 +108,7 @@ export async function DELETE(request: NextRequest) {
         gallery.gallery = gallery.gallery.filter((item: { _id: string; })=>item._id.toString() !== id);
         await gallery.save();
         return NextResponse.json({message:"Gallery item deleted successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

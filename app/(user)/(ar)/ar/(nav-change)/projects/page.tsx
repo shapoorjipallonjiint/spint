@@ -2,6 +2,7 @@ import Index from '@/app/components/Client/projects-v2/Index'
 import { getVisitorCountry } from '@/lib/visitorCountry'
 
 import { fetchPageMetadata } from "@/lib/pageMetadata";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin (this page's SEO fields): Arabic, falling back to English
 export const generateMetadata = () => fetchPageMetadata("/api/admin/project?view=list", "ar");
@@ -30,7 +31,10 @@ const page = async({ searchParams }: { searchParams: Promise<{ geo?: string | st
     ]);
 
   return (
-    <Index data={projectData.data} sectorData={sectorData.data} countryData={countryData.data} serviceData={(serviceData.data || []).filter((s: { hidden?: boolean }) => !s.hidden)} visitorCountry={visitorCountry} projectOrders={orderData.data} countryFilterOrder={countryOrderData?.data?.order || []}/>
+    <>
+      <SeoScript data={projectData.data} lang="ar" />
+      <Index data={projectData.data} sectorData={sectorData.data} countryData={countryData.data} serviceData={(serviceData.data || []).filter((s: { hidden?: boolean }) => !s.hidden)} visitorCountry={visitorCountry} projectOrders={orderData.data} countryFilterOrder={countryOrderData?.data?.order || []}/>
+    </>
   )
 }
 

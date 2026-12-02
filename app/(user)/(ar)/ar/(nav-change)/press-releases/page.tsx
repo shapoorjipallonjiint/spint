@@ -1,6 +1,7 @@
 import Index from "@/app/components/Client/press-release/Index"
 
 import { fetchPageMetadata } from "@/lib/pageMetadata";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin (this page's SEO fields): Arabic, falling back to English
 export const generateMetadata = () => fetchPageMetadata("/api/admin/news", "ar");
@@ -13,7 +14,10 @@ const page = async() => {
   const topicData = await topicResponse.json();
 
   return (
-    <Index newsData={newsData.data} topicData={topicData.data}/>
+    <>
+      <SeoScript data={newsData.data} lang="ar" />
+      <Index newsData={newsData.data} topicData={topicData.data}/>
+    </>
   )
 }
 

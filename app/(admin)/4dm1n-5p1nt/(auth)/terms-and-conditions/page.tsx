@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm, Controller, FormProvider } from "react-hook-form";
 import { LANG_TAB_FORM_ID, useAdminLangTab } from "@/contexts/adminLangTab";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { ImageUploader } from "@/components/ui/image-uploader";
@@ -17,6 +18,8 @@ interface TermsAndConditionsFormProps {
     metaTitle_ar: string;
     metaDescription: string;
     metaDescription_ar: string;
+    script?: string;
+    script_ar?: string;
 
     banner: string;
     bannerAlt: string;
@@ -30,7 +33,7 @@ interface TermsAndConditionsFormProps {
 }
 
 const FIELDS: (keyof TermsAndConditionsFormProps)[] = [
-    "metaTitle", "metaTitle_ar", "metaDescription", "metaDescription_ar",
+    "metaTitle", "metaTitle_ar", "metaDescription", "metaDescription_ar", "script", "script_ar",
     "banner", "bannerAlt", "bannerAlt_ar", "pageTitle", "pageTitle_ar",
     "content", "content_ar",
 ];
@@ -159,6 +162,11 @@ const TermsAndConditionsPage = () => {
                                 <Label>Description</Label>
                                 <Input {...register("metaDescription")} />
                             </div>
+                            <div className="flex flex-col gap-1">
+                                <Label>Script</Label>
+                                <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script")} />
+                                <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored.</p>
+                            </div>
                         </div>
                     </AdminItemContainer>
                 </div>
@@ -203,6 +211,11 @@ const TermsAndConditionsPage = () => {
                             <div className="flex flex-col gap-1">
                                 <Label>Description</Label>
                                 <Input dir="rtl" {...register("metaDescription_ar")} />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <Label>Script</Label>
+                                <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script_ar")} />
+                                <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored. Empty = the English script is used.</p>
                             </div>
                         </div>
                     </AdminItemContainer>

@@ -1,4 +1,5 @@
 import Index from '@/app/components/Client/GlobalPresence/Index'
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: Global Presence > SEO. Empty fields are left out, so the layout's defaults ("Shapoorji Pallonji", no description) stay.
 // Same request as the page below (same URL and options), so Next.js fetches it once.
@@ -28,8 +29,11 @@ const page = async() => {
   ]);
 
   return (
-    // map legend labels: the same CMS fields as the homepage map (admin: Home > Sixth Section > Legend)
-    <Index data={data.data} mapCities={homeData?.data?.sixthSection?.cities || []} mapLegend={homeData?.data?.sixthSection?.legend} projectsData={projectData?.data} />
+    <>
+      <SeoScript data={data.data} />
+      {/* map legend labels: the same CMS fields as the homepage map (admin: Home > Sixth Section > Legend) */}
+      <Index data={data.data} mapCities={homeData?.data?.sixthSection?.cities || []} mapLegend={homeData?.data?.sixthSection?.legend} projectsData={projectData?.data} />
+    </>
   )
 }
 

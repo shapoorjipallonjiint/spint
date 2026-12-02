@@ -13,6 +13,8 @@ const gallerySchema = new mongoose.Schema({
     metaDescription_ar: {
         type: String,
     },
+    script: { type: String },
+    script_ar: { type: String },
     pageTitle: { type: String },
     pageTitle_ar: { type: String },
     // Custom order of albums (category _ids) for the "All" tab on the public Gallery page.

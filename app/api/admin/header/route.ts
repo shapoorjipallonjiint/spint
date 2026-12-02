@@ -14,8 +14,7 @@ export async function GET() {
             { data: header ? normalizeHeader(header) : DEFAULT_HEADER, message: "Header fetched successfully" },
             { status: 200 }
         );
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -38,8 +37,7 @@ export async function PATCH(request: NextRequest) {
         revalidateTag(HEADER_TAG, "max");
         revalidatePath("/", "layout");
         return NextResponse.json({ data: normalizeHeader(header), message: "Header updated successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

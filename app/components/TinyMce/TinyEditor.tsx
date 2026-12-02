@@ -7,9 +7,7 @@ export default function TinyEditor({ setNewsContent, newsContent }: { newsConten
 
 
     const handleEditorChange = (content: string) => {
-        console.log("called")
         setNewsContent(content); // Update state as the editor content changes
-        console.log(content); // Log the current content
     };
 
     return (
@@ -94,7 +92,6 @@ export default function TinyEditor({ setNewsContent, newsContent }: { newsConten
                             const script = document.createElement('script');
                             script.src = 'https://code.jquery.com/jquery-3.6.0.min.js';
                             script.onload = () => {
-                                console.log('jQuery loaded');
                             };
                             document.head.appendChild(script);
                         }

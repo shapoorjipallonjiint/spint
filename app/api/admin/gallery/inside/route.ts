@@ -28,8 +28,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({message:"Gallery fetching failed"}, { status: 400 });
         }
         return NextResponse.json({message:"Gallery fetching failed"}, { status: 400 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -44,7 +43,6 @@ export async function POST(request: NextRequest) {
         await connectDB();
         const galleryId = request.nextUrl.searchParams.get("galleryId");
         const categoryId = request.nextUrl.searchParams.get("categoryId");
-        console.log(galleryId,categoryId);
         const gallery = await Gallery.findOne({})
         if (!gallery) {
             return NextResponse.json({message:"Gallery not found"}, { status: 404 });
@@ -64,8 +62,7 @@ export async function POST(request: NextRequest) {
                 return NextResponse.json({message:"Category updated successfully"}, { status: 200 });
             }
         }
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

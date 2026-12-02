@@ -9,8 +9,7 @@ export async function GET() {
         await connectDB();
         const doc = await CountryFilterOrder.findOne({}).lean<{ order?: string[] }>();
         return NextResponse.json({ data: { order: doc?.order || [] } }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -40,8 +39,7 @@ export async function PUT(request: NextRequest) {
             { data: { order }, message: order.length ? "Country filter order saved" : "Country filter order reset" },
             { status: 200 }
         );
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

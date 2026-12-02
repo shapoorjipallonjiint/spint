@@ -11,8 +11,7 @@ export async function GET() {
             return NextResponse.json({ message: "Service not found" }, { status: 404 });
         }
         return NextResponse.json({data:service,message:"Service fetched successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -30,8 +29,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ message: "Service not found" }, { status: 404 });
         }
         return NextResponse.json({data:service,message:"Service created successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -50,8 +48,7 @@ export async function PATCH(request: NextRequest) {
             return NextResponse.json({ message: "Service not found" }, { status: 404 });
         }
         return NextResponse.json({data:service,message:"Service updated successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -69,8 +66,7 @@ export async function DELETE(request: NextRequest) {
             return NextResponse.json({ message: "Service not found" }, { status: 404 });
         }
         return NextResponse.json({data:service,message:"Service deleted successfully"}, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

@@ -37,8 +37,7 @@ const Settings = () => {
                     const data = await response.json();
                     alert(data.message);
                 }
-            } catch (error) {
-                console.log("Error saving details", error);
+            } catch {
             }
         }
     
@@ -53,8 +52,7 @@ const Settings = () => {
                     const data = await response.json();
                     alert(data.message);
                 }
-            } catch (error) {
-                console.log("Error fetching details", error);
+            } catch {
             }
         }
     
@@ -87,8 +85,7 @@ const Settings = () => {
                     const data = await response.json();
                     alert(data.message);
                 }
-            } catch (error) {
-                console.log("Error saving details", error);
+            } catch {
             }
         }
 
@@ -118,8 +115,7 @@ const Settings = () => {
                     const data = await response.json();
                     alert(data.message);
                 }
-            } catch (error) {
-                console.log("Error saving details", error);
+            } catch {
             }
         }
 

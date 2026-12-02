@@ -32,8 +32,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ data: news, message: "News fetched successfully" }, { status: 200 });
         }
 
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -54,7 +53,6 @@ export async function PATCH(request: NextRequest) {
             if (!foundNews) {
                 return NextResponse.json({ message: "News not found" }, { status: 404 });
             }
-            console.log(body)
             foundNews.title = body.title;
             foundNews.title_ar = body.title_ar;
             foundNews.slug = body.slug;
@@ -68,7 +66,11 @@ export async function PATCH(request: NextRequest) {
             foundNews.thumbnailAlt = body.thumbnailAlt;
             foundNews.thumbnailAlt_ar = body.thumbnailAlt_ar;
             foundNews.metaTitle = body.metaTitle;
+            foundNews.metaTitle_ar = body.metaTitle_ar;
             foundNews.metaDescription = body.metaDescription;
+            foundNews.metaDescription_ar = body.metaDescription_ar;
+            foundNews.script = body.script;
+            foundNews.script_ar = body.script_ar;
             await news.save();
             return NextResponse.json({ data: news, message: "News updated successfully" }, { status: 200 });
         }
@@ -79,8 +81,7 @@ export async function PATCH(request: NextRequest) {
             await News.findOneAndUpdate({}, body, { upsert: true, new: true });
             return NextResponse.json({ data: news, message: "News updated successfully" }, { status: 200 });
         }
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -97,8 +98,7 @@ export async function POST(request: NextRequest) {
         news.news.push(body);
         await news.save();
         return NextResponse.json({ data: news, message: "News created successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -118,8 +118,7 @@ export async function DELETE(request: NextRequest) {
         news.news = news.news.filter((news: { _id: string }) => news._id.toString() !== id);
         await news.save();
         return NextResponse.json({ data: news, message: "News deleted successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

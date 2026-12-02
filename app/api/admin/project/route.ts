@@ -10,6 +10,9 @@ import "@/app/models/Service";
 import { getServiceMap } from "../../../../helpers/getServiceMap";
 import type { ProjectType } from "@/app/models/Project";
 import type { Types } from "mongoose";
+import ProjectOrder from "@/app/models/ProjectOrder";
+import { isValidOrderKey } from "@/lib/countryCodes";
+import { applyProjectOrder, type SavedProjectOrder } from "@/lib/projectOrder";
 
 /* ================= TYPES ================= */
 
@@ -177,7 +180,23 @@ const services =
 
     /* ===== SINGLE PROJECT BY SLUG ===== */
     if (slug) {
-      const index = visibleProjects.findIndex(
+      // "Next Project" follows the projects listing order: ?order=<country / AFRICA key> (the visitor's, sent by
+      // the project page) puts that key's saved CMS order first, exactly like the /projects page; none = global order
+      const orderKey = request.nextUrl.searchParams.get("order") || "";
+      const savedOrder = isValidOrderKey(orderKey)
+        ? await ProjectOrder.findOne({ key: orderKey }, { key: 1, projectIds: 1, _id: 0 }).lean<SavedProjectOrder>()
+        : null;
+      const sequence = applyProjectOrder(
+        visibleProjects,
+        savedOrder ? { key: savedOrder.key, projectIds: (savedOrder.projectIds || []).map(String) } : undefined,
+        (p) => p._id.toString(),
+        (p) => {
+          const locationId = p.secondSection?.location;
+          return typeof locationId === "string" ? locationMap.get(locationId)?.code : "";
+        }
+      );
+
+      const index = sequence.findIndex(
         (p) => p.slug === slug
       );
 
@@ -188,10 +207,10 @@ const services =
         );
       }
 
-      const current = visibleProjects[index];
+      const current = sequence[index];
       // next among the visible projects only, so a hidden project is never linked from the website
       const nextProject =
-        visibleProjects[index + 1] ?? visibleProjects[0];
+        sequence[index + 1] ?? sequence[0];
 
       return NextResponse.json(
         {
@@ -325,6 +344,8 @@ export async function PATCH(request: NextRequest) {
         project.pageTitle_ar = body.pageTitle_ar,
         project.metaTitle_ar = body.metaTitle_ar,
         project.metaDescription_ar = body.metaDescription_ar,
+        project.script = body.script,
+        project.script_ar = body.script_ar,
         project.firstSection = body.firstSection
       await project.save()
       return NextResponse.json(

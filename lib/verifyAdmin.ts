@@ -12,8 +12,7 @@ export async function verifyAdmin(request: NextRequest) {
     const secret = new TextEncoder().encode(process.env.JWT_SECRET || "your-secret-key");
     await jose.jwtVerify(token, secret);
     return true;
-  } catch (error) {
-    console.log(error);
+  } catch {
     return false;
   }
 }

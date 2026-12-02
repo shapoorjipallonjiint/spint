@@ -12,8 +12,7 @@ export async function GET() {
         }
         const categories = accreditation.categories;
         return NextResponse.json({ data: categories, message: "Accreditation fetched successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -31,8 +30,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ message: "Category not found" }, { status: 404 });
         }
         return NextResponse.json({ data: category, message: "Category created successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -40,7 +38,6 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
     try {
         const { name, name_ar } = await request.json();
-        console.log("name_ar", name_ar)
         const id = request.nextUrl.searchParams.get("id");
         const isAdmin = await verifyAdmin(request);
 
@@ -106,8 +103,7 @@ export async function DELETE(request: NextRequest) {
         accreditation.categories = accreditation.categories.filter((category: { _id: string; }) => category._id.toString() !== id);
         await accreditation.save();
         return NextResponse.json({ data: accreditation, message: "Category deleted successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

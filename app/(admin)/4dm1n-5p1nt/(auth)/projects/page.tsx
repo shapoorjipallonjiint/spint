@@ -147,8 +147,7 @@ export default function Projects() {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error fetching projects", error);
+        } catch {
         }
     };
 
@@ -163,8 +162,7 @@ export default function Projects() {
                     )
                 );
             }
-        } catch (error) {
-            console.log("Error fetching project orders", error);
+        } catch {
         }
     };
 
@@ -183,8 +181,7 @@ export default function Projects() {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error adding sector", error);
+        } catch {
         }
     };
 
@@ -198,8 +195,7 @@ export default function Projects() {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error fetching sector", error);
+        } catch {
         }
     };
 
@@ -218,8 +214,7 @@ export default function Projects() {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error editing sector", error);
+        } catch {
         }
     };
 
@@ -236,8 +231,7 @@ export default function Projects() {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error deleting sector", error);
+        } catch {
         }
     };
 
@@ -258,8 +252,7 @@ export default function Projects() {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error fetching service", error);
+        } catch {
         }
     };
 
@@ -280,8 +273,7 @@ export default function Projects() {
             } else {
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error changing project visibility", error);
+        } catch {
             toast.error("Could not change visibility");
         } finally {
             setVisibilityBusyId(null);
@@ -312,8 +304,7 @@ export default function Projects() {
                 const data = await response.json();
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error deleting project", error);
+        } catch {
         }
     };
 

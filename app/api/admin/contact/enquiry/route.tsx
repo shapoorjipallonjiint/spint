@@ -73,8 +73,7 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({ message: "No enquiry found" }, { status: 404 });
         }
         return NextResponse.json({ data: enquiry }, { status: 200 });
-    } catch (error) {
-        console.log("Error fetching enquiry", error);
+    } catch {
         return NextResponse.json({ message: "Error fetching enquiry" }, { status: 500 });
     }
 }
@@ -92,8 +91,7 @@ export async function DELETE(req: NextRequest) {
             return NextResponse.json({ message: "Enquiry not found" }, { status: 404 });
         }
         return NextResponse.json({ message: "Enquiry deleted successfully" }, { status: 200 });
-    } catch (error) {
-        console.log("Error deleting enquiry", error);
+    } catch {
         return NextResponse.json({ message: "Error deleting enquiry" }, { status: 500 });
     }
 }

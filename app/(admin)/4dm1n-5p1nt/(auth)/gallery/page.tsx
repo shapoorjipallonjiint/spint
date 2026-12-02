@@ -10,6 +10,7 @@ import { FaEdit } from "react-icons/fa";
 import { MdDelete, MdChevronRight, MdWarningAmber } from "react-icons/md";
 import { TbReorder } from "react-icons/tb";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import AdminItemContainer from "@/app/components/common/AdminItemContainer";
@@ -25,6 +26,8 @@ interface GalleryPageProps {
     metaTitle_ar: string;
     metaDescription: string;
     metaDescription_ar: string;
+    script?: string;
+    script_ar?: string;
     pageTitle: string;
     pageTitle_ar: string;
 }
@@ -91,6 +94,8 @@ const AdminGallery = () => {
                 setValue("metaTitle_ar", data.data.metaTitle_ar);
                 setValue("metaDescription", data.data.metaDescription);
                 setValue("metaDescription_ar", data.data.metaDescription_ar);
+                setValue("script", data.data.script ?? "");
+                setValue("script_ar", data.data.script_ar ?? "");
                 setValue("pageTitle", data.data.pageTitle);
                 setValue("pageTitle_ar", data.data.pageTitle_ar);
                 setSections(data.data.gallery || []);
@@ -527,6 +532,11 @@ const AdminGallery = () => {
                                 <Label className="font-bold">SEO description</Label>
                                 <Input type="text" {...register("metaDescription")} />
                             </div>
+                            <div className="flex flex-col gap-2">
+                                <Label className="font-bold">Script</Label>
+                                <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script")} />
+                                <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored.</p>
+                            </div>
                         </div>
 
                         <div className="flex flex-col gap-4" dir="rtl">
@@ -544,6 +554,11 @@ const AdminGallery = () => {
                             <div className="flex flex-col gap-2">
                                 <Label className="font-bold" dir="ltr">SEO description</Label>
                                 <Input type="text" {...register("metaDescription_ar")} />
+                            </div>
+                            <div className="flex flex-col gap-2">
+                                <Label className="font-bold" dir="ltr">Script</Label>
+                                <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script_ar")} />
+                                <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored. Empty = the English script is used.</p>
                             </div>
                         </div>
                     </div>

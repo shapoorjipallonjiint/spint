@@ -18,6 +18,8 @@ interface GlobalPresenceFormProps {
     metaTitle_ar: string;
     metaDescription: string;
     metaDescription_ar: string;
+    script?: string;
+    script_ar?: string;
 
     banner: string;
     bannerAlt?: string;
@@ -91,6 +93,8 @@ const GlobalPresencePage = () => {
             setValue("metaTitle_ar", data.metaTitle_ar);
             setValue("metaDescription", data.metaDescription);
             setValue("metaDescription_ar", data.metaDescription_ar);
+            setValue("script", data.script ?? "");
+            setValue("script_ar", data.script_ar ?? "");
 
             setValue("firstSection", data.firstSection);
             setValue("secondSection.title", data.secondSection?.title);
@@ -259,6 +263,11 @@ const GlobalPresencePage = () => {
                                 <Input {...register("metaDescription")} />
                                 <FormError error={errors.metaDescription?.message} />
                             </div>
+                            <div className="flex flex-col gap-1">
+                                <Label>Script</Label>
+                                <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script")} />
+                                <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored.</p>
+                            </div>
                         </div>
                     </AdminItemContainer>
                 </div>
@@ -359,6 +368,11 @@ const GlobalPresencePage = () => {
                             <div className="flex flex-col gap-1">
                                 <Label>Description</Label>
                                 <Input {...register("metaDescription_ar")} />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <Label>Script</Label>
+                                <Textarea rows={5} dir="ltr" className="font-mono text-xs" placeholder='{"@context": "https://schema.org", ...}' {...register("script_ar")} />
+                                <p className="text-xs text-black/50">Structured data (JSON-LD) for this page. Paste the JSON or the full &lt;script type=&quot;application/ld+json&quot;&gt; tag; anything else is ignored. Empty = the English script is used.</p>
                             </div>
                         </div>
                     </AdminItemContainer>

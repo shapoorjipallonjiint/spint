@@ -55,8 +55,7 @@ export default function CertificationsTab({
             } else {
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error fetching certifications", error);
+        } catch {
         }
     };
 
@@ -116,8 +115,7 @@ export default function CertificationsTab({
             } else {
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error saving certification", error);
+        } catch {
             toast.error("Could not save certification");
         } finally {
             setSaving(false);
@@ -134,8 +132,7 @@ export default function CertificationsTab({
             } else {
                 toast.error(data.message);
             }
-        } catch (error) {
-            console.log("Error deleting certification", error);
+        } catch {
         }
     };
 

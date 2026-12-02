@@ -15,6 +15,8 @@ const contactSchema = new mongoose.Schema({
     metaDescription_ar: {
         type: String,
     },
+    script: { type: String },
+    script_ar: { type: String },
     pageTitle: {
         type: String,
         required: true

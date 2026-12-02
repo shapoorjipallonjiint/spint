@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getFeaturedProjectIds, isServiceHidden } from "@/lib/serviceVisibility";
 import Index from "@/app/components/Client/services/water/Index";
 import React from "react";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin: Services > Water > SEO. Empty fields are left out, so the layout's defaults ("Shapoorji Pallonji",
 // no description) stay. Same request as the page below, so Next.js fetches it once.
@@ -31,7 +32,12 @@ const page = async () => {
         fetch(`${process.env.BASE_URL}/api/admin/project`, { next: { revalidate: 60 } }).then((res) => res.json()),
         getFeaturedProjectIds("water"),
     ]);
-    return <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds} />;
+    return (
+      <>
+        <SeoScript data={data.data} />
+        <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds} />
+      </>
+    );
 };
 
 export default page;

@@ -1,6 +1,7 @@
 import Index from "@/app/components/Client/news-details/Index"
 
 import { fetchPageMetadata } from "@/lib/pageMetadata";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin (this item's SEO fields): Arabic, falling back to English
 export const generateMetadata = async ({ params }: { params: Promise<{ slug: string }> }) =>
@@ -15,7 +16,10 @@ const page = async({params}: {params: Promise<{slug:string}>}) => {
   const allNewsData = await allNewsResponse.json();
 
   return (
-    <Index newsData={newsData.data} allNewsData={allNewsData.data}/>
+    <>
+      <SeoScript data={newsData.data} lang="ar" />
+      <Index newsData={newsData.data} allNewsData={allNewsData.data}/>
+    </>
   )
 }
 

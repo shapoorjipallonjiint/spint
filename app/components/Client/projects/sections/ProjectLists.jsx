@@ -149,7 +149,6 @@ const ProjectLists = ({ sectorData, countryData, serviceData, data }) => {
     // 🔹 Filter items based on all dropdowns
     const filteredItems = useMemo(() => {
         let items = [...tData];
-        console.log(items);
         if (selectedSector.id !== 1) {
             items = items.filter((item) =>
                 item.secondSection?.sector?.some(

@@ -113,8 +113,7 @@ export async function POST(request: NextRequest) {
         }
 
         return NextResponse.json({ message: "Order updated successfully" }, { status: 200 });
-    } catch (error) {
-        console.log(error);
+    } catch {
         return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

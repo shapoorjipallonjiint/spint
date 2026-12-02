@@ -3,6 +3,7 @@ import { getFeaturedProjectIds, isServiceHidden } from "@/lib/serviceVisibility"
 import Index from '@/app/components/Client/services/engineering-construction/Index'
 
 import { fetchPageMetadata } from "@/lib/pageMetadata";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin (this page's SEO fields): Arabic, falling back to English
 export const generateMetadata = () => fetchPageMetadata("/api/admin/services/engineering-and-construction", "ar");
@@ -22,7 +23,10 @@ const page = async() => {
   const featuredIds = await getFeaturedProjectIds("engineering-construction");
 
   return (
-    <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds}/>
+    <>
+      <SeoScript data={data.data} lang="ar" />
+      <Index data={data.data} projectData={projectData.data} featuredIds={featuredIds}/>
+    </>
   )
 }
 

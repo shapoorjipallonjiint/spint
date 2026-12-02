@@ -1,6 +1,7 @@
 import Index from '@/app/components/Client/GlobalPresence/Index'
 
 import { fetchPageMetadata } from "@/lib/pageMetadata";
+import SeoScript from "@/app/components/common/SeoScript";
 
 // SEO from admin (this page's SEO fields): Arabic, falling back to English
 export const generateMetadata = () => fetchPageMetadata("/api/admin/global-presence", "ar");
@@ -17,7 +18,10 @@ const page = async() => {
   const projectData = await projectResponse.json();
 
   return (
-    <Index data={data.data} mapCities={homeData?.data?.sixthSection?.cities || []} projectsData={projectData?.data} />
+    <>
+      <SeoScript data={data.data} lang="ar" />
+      <Index data={data.data} mapCities={homeData?.data?.sixthSection?.cities || []} projectsData={projectData?.data} />
+    </>
   )
 }
 

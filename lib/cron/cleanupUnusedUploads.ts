@@ -8,7 +8,6 @@ export function startUploadCleanupCron() {
 
     cron.schedule("0 0 3 * * *", async () => {
 
-        console.log("Running unused upload cleanup...");
 
         try {
 
@@ -16,11 +15,9 @@ export function startUploadCleanupCron() {
 
             const unusedFiles = await Upload.find({ status: "unused" });
 
-            console.log("Found", unusedFiles.length, "unused files");
 
             for (const file of unusedFiles) {
 
-                console.log("Deleting:", file.path);
                 if (!file.path) continue;
 
 
@@ -30,7 +27,6 @@ export function startUploadCleanupCron() {
 
                     await Upload.deleteOne({ _id: file._id });
 
-                    console.log("Deleted:", file.path);
 
                 } catch (err) {
 
