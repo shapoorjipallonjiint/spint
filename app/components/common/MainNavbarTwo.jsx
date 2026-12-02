@@ -10,7 +10,8 @@ import { useSearchContext } from "@/contexts/searchContext";
 import SearchResults from "@/app/components/common/SearchResults";
 import HomeMobileNavbarSearch from "@/app/components/common/HomeMobileNavbarSearch";
 import HomeMobileNavbar from "@/app/components/common/HomeMobileNavbar";
-import { useDebounce } from "@/hooks/useDebounce";
+import { useSiteSearch, searchHref } from "@/hooks/useSiteSearch";
+import { useRouter } from "next/navigation";
 import { useApplyLang } from "@/lib/applyLang";
 import useIsPreferredLanguageArabic from "@/lib/getPreferredLanguage";
 
@@ -23,16 +24,16 @@ const MainNavbarTwo = () => {
     const isArabic = useIsPreferredLanguageArabic();
     const [isSticky, setIsSticky] = useState(false);
     const [navHeight, setNavHeight] = useState(0);
-    const [result, setResult] = useState(null);
     const searchRef = useRef(null);
     const [searchActive, setSearchActive] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
-    const [loading, setLoading] = useState(false);
     const navRef = useRef(null);
     const searchButtonRef = useRef(null);
     const { setSearchActive: globalSetSearchActive } = useSearchContext();
 
-    const debouncedSearchQuery = useDebounce(searchQuery, 2000);
+    const router = useRouter();
+    // instant search over the cached site index (loaded when search first opens), see hooks/useSiteSearch
+    const { results: result, loading, status: searchStatus, load: loadSearch } = useSiteSearch(searchQuery);
 
     // Measure nav height once (to create spacer and avoid jump)
     useEffect(() => {
@@ -88,39 +89,6 @@ const MainNavbarTwo = () => {
         };
     }, []);
 
-    useEffect(() => {
-        if (!debouncedSearchQuery.trim()) {
-            setResult(null);
-            return;
-        }
-
-        const normalizedQuery = debouncedSearchQuery.trim().replace(/\s+/g, " ");
-
-        const fetchSearch = async (e) => {
-            if (loading) return;
-            try {
-                setLoading(true);
-                const res = await fetch("/api/search", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({ searchQuery: normalizedQuery }),
-                });
-
-                const data = await res.json();
-
-                if (data.success) {
-                    setResult(data.data);
-                }
-            } catch {
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchSearch();
-    }, [debouncedSearchQuery]);
 
     useEffect(() => {
         if (searchActive) {
@@ -151,33 +119,14 @@ const MainNavbarTwo = () => {
         }
     }, [searchActive]);
 
-    const handleSearch = async (e) => {
-        e.preventDefault();
-        if (loading) return;
-        const normalizedQuery = searchQuery.trim().replace(/\s+/g, " ");
-        if (!normalizedQuery) {
-            setResult(null);
-            return;
-        }
-        try {
-            setLoading(true);
-            const res = await fetch("/api/search", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ searchQuery: normalizedQuery }),
-            });
-
-            const data = await res.json();
-
-            if (data.success) {
-                setResult(data.data);
-            }
-        } catch {
-        } finally {
-            setLoading(false);
-        }
+    // Enter / the search icon: open the best match
+    const handleSearch = (e) => {
+        e?.preventDefault?.();
+        const best = result?.[0];
+        if (!best) return;
+        router.push(searchHref(best.href, isArabic));
+        setSearchActive(false);
+        setSearchQuery("");
     };
 
     // const menuItems = [
@@ -443,7 +392,7 @@ const MainNavbarTwo = () => {
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         setSearchActive((prev) => !prev);
-                                        setResult(null);
+                                        loadSearch();
                                     }}
                                 >
                                     <Image
@@ -513,6 +462,7 @@ const MainNavbarTwo = () => {
                                 <input
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
+                                    onFocus={() => loadSearch()}
                                     type="text"
                                     id=""
                                     className="outline-none block w-full px-2 py-3 text-sm text-black bg-transparent  placeholder:text-green-950  pl-[40px]"
@@ -576,11 +526,12 @@ const MainNavbarTwo = () => {
                                 <div className="overflow-hidden h-fit mb-5">
                                     <SearchResults
                                         result={result}
+                                        error={searchStatus === "error" && Boolean(searchQuery.trim())}
                                         isArabic={isArabic}
                                         columns={2}
                                         onSelect={() => {
                                             setSearchActive(false);
-                                            setResult(null);
+                                            setSearchQuery("");
                                         }}
                                     />
                                 </div>

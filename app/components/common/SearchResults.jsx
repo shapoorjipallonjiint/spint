@@ -1,53 +1,36 @@
 "use client";
 
 import LangLink from "@/lib/LangLink";
-import { serviceHref } from "@/lib/serviceRegistry";
 
-// Groups /api/search results by type so users can tell projects, services and press releases apart.
-// Results keep the API's relevance order inside each group.
+// Groups the site search results (hooks/useSiteSearch) by type so users can tell pages, projects, services and press
+// releases apart. Results keep their relevance order inside each group.
 const GROUPS = [
-    {
-        key: "project",
-        label: "Projects",
-        label_ar: "المشاريع",
-        match: (item) => Boolean(item?.project),
-        href: (item) => `/projects/${item.project.slug}`,
-        title: (item, isArabic) => pickTitle(item.project?.firstSection?.title, item.project?.firstSection?.title_ar, isArabic),
-    },
-    {
-        key: "service",
-        label: "Services",
-        label_ar: "الخدمات",
-        match: (item) => item?.type === "service",
-        href: (item) => serviceHref(item.item.link),
-        title: (item, isArabic) => pickTitle(item.item?.title, item.item?.title_ar, isArabic),
-    },
-    {
-        key: "news",
-        label: "Press Releases",
-        label_ar: "البيانات الصحفية",
-        match: (item) => item?.type === "news",
-        href: (item) => `/press-releases/${item.item.slug}`,
-        title: (item, isArabic) => pickTitle(item.item?.title, item.item?.title_ar, isArabic),
-    },
+    { key: "page", label: "Pages", label_ar: "الصفحات" },
+    { key: "project", label: "Projects", label_ar: "المشاريع" },
+    { key: "service", label: "Services", label_ar: "الخدمات" },
+    { key: "news", label: "Press Releases", label_ar: "البيانات الصحفية" },
 ];
 
-const pickTitle = (en, ar, isArabic) => (isArabic && ar?.trim() ? ar : en);
+const pickTitle = (item, isArabic) => (isArabic && item.title_ar?.trim() ? item.title_ar : item.title);
 
 /**
- * @param result    array from /api/search, or null before any search
- * @param onSelect  called when a result is clicked (close the panel, clear results)
+ * @param result    results from useSiteSearch, or null before anything is typed
+ * @param error     the search index could not be loaded
+ * @param onSelect  called when a result is clicked (close the panel, clear the query)
  * @param isArabic  shows Arabic labels/titles when true
  * @param columns   1 or 2 columns for the items inside each group
  */
-const SearchResults = ({ result, onSelect, isArabic = false, columns = 1 }) => {
+const SearchResults = ({ result, error = false, onSelect, isArabic = false, columns = 1 }) => {
+    if (error) {
+        return <div className="text-sm">{isArabic ? "البحث غير متاح حاليًا" : "Search is unavailable right now. Please try again."}</div>;
+    }
     if (!result) return null;
 
     if (result.length === 0) {
         return <div className="text-sm">{isArabic ? "لا توجد نتائج" : "No Results"}</div>;
     }
 
-    const groups = GROUPS.map((group) => ({ ...group, items: result.filter(group.match) })).filter(
+    const groups = GROUPS.map((group) => ({ ...group, items: result.filter((item) => item.type === group.key) })).filter(
         (group) => group.items.length > 0,
     );
 
@@ -60,10 +43,10 @@ const SearchResults = ({ result, onSelect, isArabic = false, columns = 1 }) => {
                         <span className="font-normal opacity-60">({group.items.length})</span>
                     </div>
                     <ul className={`grid ${columns === 2 ? "grid-cols-2" : "grid-cols-1"} list-disc gap-x-5 gap-y-3 text-sm px-4`}>
-                        {group.items.map((item, index) => (
-                            <li key={`${group.key}-${index}`}>
-                                <LangLink href={group.href(item)} className="cursor-pointer hover:underline" onClick={onSelect}>
-                                    {group.title(item, isArabic)}
+                        {group.items.map((item) => (
+                            <li key={`${group.key}-${item.href}`}>
+                                <LangLink href={item.href} className="cursor-pointer hover:underline" onClick={onSelect}>
+                                    {pickTitle(item, isArabic)}
                                 </LangLink>
                             </li>
                         ))}

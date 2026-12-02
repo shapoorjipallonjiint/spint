@@ -9,7 +9,8 @@ import SearchResults from "@/app/components/common/SearchResults";
 import SocialIcons from "@/app/components/common/SocialIcons";
 import { useSearchContext } from "@/contexts/searchContext";
 import {  AnimatePresence } from "framer-motion";
-import { useDebounce } from '@/hooks/useDebounce'
+import { useSiteSearch, searchHref } from "@/hooks/useSiteSearch";
+import { useRouter } from "next/navigation";
 import useIsPreferredLanguageArabic from "@/lib/getPreferredLanguage";
 
 const NavPageSearch = ({ isOpen, searchActive, socials, closeSearch }) => {
@@ -24,67 +25,20 @@ const NavPageSearch = ({ isOpen, searchActive, socials, closeSearch }) => {
     const [submenuTop, setSubmenuTop] = useState(0);
     const [animKey, setAnimKey] = useState(0);
     const [searchQuery, setSearchQuery] = useState("");
-    const [result, setResult] = useState(null);
-    const [loading, setLoading] = useState(false);
     const { setSearchActive: globalSetSearchActive } = useSearchContext();
-    const debouncedSearchQuery = useDebounce(searchQuery, 2000)
+    const router = useRouter();
+    // instant search over the cached site index (loaded when search opens), see hooks/useSiteSearch
+    const { results: result, loading, status: searchStatus, load: loadSearch } = useSiteSearch(searchQuery);
 
-    useEffect(() => {
-        if (!debouncedSearchQuery.trim()) {
-            setResult(null)
-            return;
-        }
 
-        const fetchSearch = async (e) => {
-            if (loading) return; 
-            try {
-                setLoading(true);
-                const res = await fetch("/api/search", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({ searchQuery: debouncedSearchQuery }),
-                });
-
-                const data = await res.json();
-
-                if (data.success) {
-                    setResult(data.data);
-                }
-            } catch {
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchSearch()
-
-    }, [debouncedSearchQuery])
-
-    const handleSearch = async (e) => {
-        e.preventDefault();
-        try {
-            setLoading(true);
-            const res = await fetch("/api/search", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ searchQuery }),
-            });
-
-            const data = await res.json();
-
-            if (data.success) {
-                setResult(data.data);
-
-                setSearchQuery("")
-            }
-        } catch {
-        } finally {
-            setLoading(false);
-        }
+    // Enter: open the best match
+    const handleSearch = (e) => {
+        e?.preventDefault?.();
+        const best = result?.[0];
+        if (!best) return;
+        router.push(searchHref(best.href, isArabic));
+        closeSearch?.();
+        setSearchQuery("");
     };
 
     useEffect(() => {
@@ -100,7 +54,7 @@ const NavPageSearch = ({ isOpen, searchActive, socials, closeSearch }) => {
             document.body.style.top = `-${scrollY}px`;
             document.body.style.width = '100%';
             globalSetSearchActive(true);
-            setResult(null)
+            loadSearch();
         } else {
             // only undo the lock if search actually set it: this also runs on mount, where it used to scrollTo(0, 0)
             const scrollY = document.body.dataset.scrollY;
@@ -156,6 +110,7 @@ const NavPageSearch = ({ isOpen, searchActive, socials, closeSearch }) => {
                                     name="search"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
+                                    onFocus={() => loadSearch()}
                                     type="text"
                                     placeholder={isArabic ? "ابحث في الموقع" : "Search Website"}
                                     className={`w-full h-full ${isArabic ? "pr-4 pl-10" : "pl-4 pr-10"} text-sm
@@ -199,8 +154,9 @@ const NavPageSearch = ({ isOpen, searchActive, socials, closeSearch }) => {
                                 <div className="overflow-hidden h-full">
                                     <SearchResults
                                         result={result}
+                                        error={searchStatus === "error" && Boolean(searchQuery.trim())}
                                         isArabic={isArabic}
-                                        onSelect={() => { closeSearch?.(); setResult(null) }}
+                                        onSelect={() => { closeSearch?.(); setSearchQuery("") }}
                                     />
                                 </div>)}
                         </div>
