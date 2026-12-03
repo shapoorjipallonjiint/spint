@@ -132,19 +132,19 @@ const LeaderBox = ({data,big}) => {
                                         : "max-h-[470px] lg:max-h-[540px] 3xl:max-h-[470px] 3xl:h-[470px]"
                                     }`}
                                 style={{
-                                    WebkitMaskImage: "linear-gradient(to bottom, #000 35.6%, transparent 100%)",
-                                    maskImage: "linear-gradient(to bottom, #000 35.6%, transparent 100%)",
+                                    WebkitMaskImage: "linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.15) 100%)",
+                                    maskImage: "linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.15) 100%)",
                                 }}
                             />
 
-                            {/* Blue gradient box: 594 x 530, flush with the image bottom.
+                            {/* Blue box: 594 x 530, flush with the image bottom.
                                 Big card on lg+ uses the desktop proportion (530 / 571.67 ≈ 93%) so laptops look the same */}
                             <motion.div
                                 variants={fadeIn(0.2)}
                                 initial="hidden"
                                 whileInView="show"
                                 viewport={{ amount: 0.1, once: true }}
-                                className={`absolute bottom-0 left-0 w-full z-10 bg-linear-to-b from-[#0079BA] to-[#003792] h-[80%] 
+                                className={`absolute bottom-0 left-0 w-full z-10 bg-[#0088CF] h-[80%] 
                                     ${big ? "lg:h-[93%] 3xl:h-[530px]" : "lg:h-[70%] xl:h-[75%] 3xl:h-[410px]"
                                     }`}
                             />
