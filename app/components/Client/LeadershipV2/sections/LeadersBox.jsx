@@ -73,7 +73,7 @@ const LeaderBox = ({data,big}) => {
                     ref={imageContainerRef}
                 >
                    {/* ================= LEADER ================= */}
-                    <div className={`grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-2 3xl:grid-cols-[594px_auto] gap-y-6 lg:gap-y-10 gap-x-100px`}>
+                    <div className={`grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-2 3xl:grid-cols-[594px_auto] gap-y-6 lg:gap-y-10 gap-x-100px ${big ? "" : "lg:items-center"}`}>
 
                         {/* IMAGE */}
                         {/* <div className="relative flex flex-col justify-end">
@@ -114,8 +114,9 @@ const LeaderBox = ({data,big}) => {
 
                         {/* lg:self-start: the column is only as tall as the image and sits at the top of the row, so the
                             image's top lines up with the name on the right (it used to stretch to the text height and
-                            push the image to the bottom when the description was long) */}
-                        <div className={`relative flex flex-col items-center justify-end w-full max-w-[594px] overflow-x-hidden lg:self-start`}>
+                            push the image to the bottom when the description was long). Other leaders: image and content are
+                            vertically centred against each other (lg:items-center on the row) */}
+                        <div className={`relative flex flex-col items-center justify-end w-full max-w-[594px] overflow-x-hidden ${big ? "lg:self-start" : "lg:self-center"}`}>
 
                             <MotionImage
                                 width={1000}
