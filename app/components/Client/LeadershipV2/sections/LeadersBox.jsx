@@ -73,7 +73,7 @@ const LeaderBox = ({data,big}) => {
                     ref={imageContainerRef}
                 >
                    {/* ================= LEADER ================= */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-2 3xl:grid-cols-[594px_auto] gap-y-6 lg:gap-y-10 gap-x-100px">
+                    <div className={`grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-2 3xl:grid-cols-[594px_auto] gap-y-6 lg:gap-y-10 gap-x-100px ${big ? "" : "lg:items-center"}`}>
 
                         {/* IMAGE */}
                         {/* <div className="relative flex flex-col justify-end">
@@ -114,8 +114,9 @@ const LeaderBox = ({data,big}) => {
 
                         {/* lg:self-start: the column is only as tall as the image and sits at the top of the row, so the
                             image's top lines up with the name on the right (it used to stretch to the text height and
-                            push the image to the bottom when the description was long) */}
-                        <div className="relative flex flex-col items-center justify-end w-full max-w-[594px] overflow-x-hidden lg:self-start">
+                            push the image to the bottom when the description was long). Other leaders: image and content are
+                            vertically centred against each other (lg:items-center on the row) */}
+                        <div className={`relative flex flex-col items-center justify-end w-full max-w-[594px] overflow-x-hidden ${big ? "lg:self-start" : "lg:self-center"}`}>
 
                             <MotionImage
                                 width={1000}
@@ -126,27 +127,23 @@ const LeaderBox = ({data,big}) => {
                                 viewport={{ amount: 0.1, once: true }}
                                 src={data.image}
                                 alt={data.imageAlt || data.name}
-                                className={`relative z-20 mx-auto block h-auto w-auto max-w-full object-contain object-bottom 
-                                    ${big
-                                        ? "max-h-[571.67px] 3xl:h-[571.67px]"
-                                        : "max-h-[470px] lg:max-h-[540px] 3xl:max-h-[470px] 3xl:h-[470px]"
-                                    }`}
+                                // Every photo sits in the Chairman's square frame (571.67px), centred; landscape photos
+                                // (e.g. 536 x 472) are trimmed equally on both sides so all leaders show at the same height
+                                className={`relative z-20 mx-auto block w-full max-w-[571.67px] aspect-square object-cover object-bottom`}
                                 style={{
-                                    WebkitMaskImage: "linear-gradient(to bottom, #000 35.6%, transparent 100%)",
-                                    maskImage: "linear-gradient(to bottom, #000 35.6%, transparent 100%)",
+                                    WebkitMaskImage: "linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.15) 100%)",
+                                    maskImage: "linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.15) 100%)",
                                 }}
                             />
 
-                            {/* Blue gradient box: 594 x 530, flush with the image bottom.
-                                Big card on lg+ uses the desktop proportion (530 / 571.67 ≈ 93%) so laptops look the same */}
+                            {/* Blue box, flush with the image bottom: 515px on desktop (530 - 15). Every leader's photo matches the
+                                Chairman's height; lg+ keeps the desktop proportion (530 / 571.67 ≈ 93%, minus 15px) */}
                             <motion.div
                                 variants={fadeIn(0.2)}
                                 initial="hidden"
                                 whileInView="show"
                                 viewport={{ amount: 0.1, once: true }}
-                                className={`absolute bottom-0 left-0 w-full z-10 bg-linear-to-b from-[#0079BA] to-[#003792] h-[80%] 
-                                    ${big ? "lg:h-[93%] 3xl:h-[530px]" : "lg:h-[70%] xl:h-[75%] 3xl:h-[410px]"
-                                    }`}
+                                className={`absolute bottom-0 left-0 w-full z-10 bg-[#0088CF] h-[calc(80%-15px)] lg:h-[calc(93%-15px)] 3xl:h-[515px]`}
                             />
                         </div>
 

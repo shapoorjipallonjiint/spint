@@ -171,7 +171,7 @@ const WorldMap = ({ cities = [], legend, projectsData }) => {
                                                 <span className="text-13 font-semibold uppercase text-primary">{legendSpGroup}</span>
                                             )}
                                             <span
-                                                className={`border border-[#30F95533] min-w-[125px] lg:min-w-[150px] text-center backdrop-blur-[10px] uppercase bg-[#0015FF99] text-white text-[14px] font-bold px-2 py-[2px] rounded-full transition-all duration-500 ${activeDot === city.id ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}
+                                                className={`border border-[#30F95533] min-w-[125px] lg:min-w-[150px] text-center backdrop-blur-[10px] uppercase ${city.groupId === "sp-group" ? "bg-[#0088CF]" : "bg-primary"} text-white text-[14px] font-bold px-2 py-[2px] rounded-full transition-all duration-500 ${activeDot === city.id ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}
                                             >
                                                 {city.name}
                                             </span>
