@@ -66,7 +66,7 @@ const WhyChooseSec = ({ data, noTopSpacing = false }) => {
             </motion.p>
           </div>
           <div className="">
-            <AccordionStyle1 accData={t} />
+            <AccordionStyle1 accData={t} noPointer />
           </div>
         </div>
       </div>

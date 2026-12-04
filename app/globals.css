@@ -13,6 +13,21 @@ html {
   }
 }
 
+/* Forms on the blue (primary) panel, e.g. Contact > General Inquiry: picking a saved suggestion makes the browser paint
+   the field light blue / yellow with dark text. Cover that with the panel colour (an inset shadow paints over the
+   browser's background, which can't be overridden directly) and keep the text white, like the other fields. */
+.autofill-on-primary input:-webkit-autofill,
+.autofill-on-primary input:-webkit-autofill:hover,
+.autofill-on-primary input:-webkit-autofill:focus,
+.autofill-on-primary textarea:-webkit-autofill,
+.autofill-on-primary textarea:-webkit-autofill:hover,
+.autofill-on-primary textarea:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--primary) inset;
+  box-shadow: 0 0 0 1000px var(--primary) inset;
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+}
+
 /*  */
 
 :root {

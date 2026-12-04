@@ -102,7 +102,8 @@ import { moveUp } from "@/app/components/motionVarients";
 import Image from "next/image";
 import useIsPreferredLanguageArabic from "@/lib/getPreferredLanguage";
 
-const AccordionStyle1 = ({ accData }) => {
+// noPointer: normal arrow cursor instead of the hand on the rows (rows still open on hover / click)
+const AccordionStyle1 = ({ accData, noPointer = false }) => {
     const isArabic = useIsPreferredLanguageArabic();
     const [openIndex, setOpenIndex] = useState(1);
     const contentRefs = useRef([]);
@@ -147,7 +148,7 @@ const AccordionStyle1 = ({ accData }) => {
                             openIndex === index ? "pt-30px" : "pt-30px pb-30px"
                         } flex items-center justify-between ${
                             isArabic ? "text-right" : "text-left"
-                        } group transition-all duration-500 cursor-pointer`}
+                        } group transition-all duration-500 ${noPointer ? "cursor-default" : "cursor-pointer"}`}
                     >
                         <div className="flex-1">
                             <h3 className="text-24 xl:text-24 3xl:text-32 leading-[1.3125] font-normal text-gray-900">

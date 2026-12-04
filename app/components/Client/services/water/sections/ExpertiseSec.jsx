@@ -169,7 +169,7 @@ const ExpertiseSec = ({ data }) => {
                                             onMouseEnter={() => setActiveIndex(index)}
                                         >
                                             <p
-                                                className={`text-19  text-white leading-[1.75] cursor-pointer transition-all duration-300 ${activeIndex === index ? "font-bold" : "font-light group-hover:font-bold"
+                                                className={`text-19  text-white leading-[1.75] transition-all duration-300 ${activeIndex === index ? "font-bold" : "font-light group-hover:font-bold"
                                                     }`}
                                             >
                                                 {item.title}

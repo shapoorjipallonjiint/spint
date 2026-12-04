@@ -109,7 +109,7 @@ export default function TabStyle1Light({ data }) {
             key={activeTab._id}
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -18 }}
+            exit={{ opacity: 0, y: -18, transition: { duration: 0.25, ease: "easeOut" } }}
             transition={{ duration: 0.45, ease: "easeOut" }}
             className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-[537px_auto] gap-10 xl:gap-x-18 items-center"
           >
@@ -129,8 +129,8 @@ export default function TabStyle1Light({ data }) {
 
             {/* Right content */}
             <div className="text-sm lg:text-19">
-              <motion.div 
-                variants={moveUp(0.6)} 
+              <motion.div
+                variants={moveUp(0.2)}
                 initial="hidden" 
                 whileInView="show" 
                 viewport={{amount: 0.2, once: true}} 
@@ -151,10 +151,10 @@ export default function TabStyle1Light({ data }) {
                 </svg>
               </motion.div>
               <h3 className="text-40 leading-[1.344827586206897] font-light mb-3 2xl:mb-[25px] max-w-[17ch]">
-                <SplitTextAnimation children={activeTab.title} staggerDelay={0.2} animationDuration={0.8} delay={0.8} />
+                <SplitTextAnimation children={activeTab.title} staggerDelay={0.2} animationDuration={0.8} delay={0.3} />
               </h3>
-              <motion.p 
-                variants={moveUp(0.9)} 
+              <motion.p
+                variants={moveUp(0.4)}
                 initial="hidden" 
                 whileInView="show" 
                 viewport={{amount: 0.2, once: true}} 

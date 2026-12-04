@@ -90,7 +90,7 @@ const Environmental = ({ data }) => {
                             viewport={{ amount: 0.2, once: true }}
                         >
                             <div
-                                className={`group grid lg:grid-cols-[1.2fr_1.2fr_auto] py-3 md:py-4 2xl:py-[16px] cursor-pointer border-b border-black/20  transition-all duration-300
+                                className={`group grid lg:grid-cols-[1.2fr_1.2fr_auto] py-3 md:py-4 2xl:py-[16px] border-b border-black/20  transition-all duration-300
                  ${isHovered === index ? "items-start" : "items-center"}`}
                                 onMouseEnter={() => handleMouseEnter(index)}
                                 onMouseLeave={() => handleMouseLeave(index)}

@@ -145,7 +145,7 @@ const Philosophy = ({ data, bgColor = "", sectionSpacing = "" }) => {
                     // updateImage(index);
                   }
                 }}
-                className="border-b border-white/20 first:border-t py-[15px] 3xl:py-[18px] cursor-pointer w-full"
+                className="border-b border-white/20 first:border-t py-[15px] 3xl:py-[18px] w-full"
               >
                 {/* TITLE */}
                 <div
