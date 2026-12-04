@@ -102,6 +102,8 @@ const ExpertiseSec = ({ data }) => {
                         spaceBetween={40}
                         slidesPerView={1}
                         loop={true}
+                        // grab (open hand) cursor over the slides, grabbing (closed hand) while dragging
+                        grabCursor={true}
                         navigation={{
                             prevEl: ".custom-prv",
                             nextEl: ".custom-nxt",

@@ -143,7 +143,7 @@ const ImgPointsComponent = ({ data, bgColor = "", sectionSpacing = "" }) => {
                                         // updateImage(index);
                                     }
                                 }}
-                                className="border-b border-black/20 last:border-b-0 py-5 3xl:py-6 cursor-pointer"
+                                className="border-b border-black/20 last:border-b-0 py-5 3xl:py-6"
                             >
                                 {/* TITLE */}
                                 <div

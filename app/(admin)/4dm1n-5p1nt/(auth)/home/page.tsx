@@ -475,13 +475,17 @@ const Home = () => {
                         </div>
                         <div className="flex flex-col gap-1">
                             <Label className=" font-bold">Sub Title Text</Label>
-                            <Input
-                                type="text"
-                                placeholder="Sub Title"
+                            <Textarea
+                                rows={2}
+                                placeholder={"Building Relationships\nSince 1865"}
                                 {...register("firstSection.subTitle.text", {
                                     required: "Sub Title Text is required",
                                 })}
                             />
+                            <p className="text-xs text-black/50">
+                                New line: press Enter or type &lt;br&gt;. Without a line break the text stays on one line (it only
+                                wraps on screens too narrow for it).
+                            </p>
                             <FormError error={errors.firstSection?.subTitle?.text?.message} />
                         </div>
                         <div className="flex flex-col gap-1">
@@ -1325,11 +1329,12 @@ const Home = () => {
                         </div>
                         <div className="flex flex-col gap-1">
                             <Label className=" font-bold">Sub Title Text</Label>
-                            <Input
-                                type="text"
+                            <Textarea
+                                rows={2}
                                 placeholder="Sub Title Text"
                                 {...register("firstSection.subTitle.text_ar")}
                             />
+                            <p className="text-xs text-black/50">New line: press Enter or type &lt;br&gt;.</p>
                         </div>
                         <div className="flex flex-col gap-1">
                             <Label className=" font-bold">Sub Title Link</Label>

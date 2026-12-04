@@ -272,7 +272,8 @@ const ContactDetails = ({ data }) => {
                     </div>
                     <div className="bg-primary px-5 pt-8 pb-9 lg:p-8 xl:p-10 3xl:p-[70px] 3xl:pt-[59px]">
                         <H2Title titleText={isArabic ? "الإستفسارات العامة" : "General Inquiry"} titleColor="white" marginClass="mb-4 3xl:mb-[30px]" />
-                        <form onSubmit={handleSubmit(onSubmit, () => validateSubject())}>
+                        {/* autofill-on-primary (globals.css): no browser autofill colour on the fields */}
+                        <form className="autofill-on-primary" onSubmit={handleSubmit(onSubmit, () => validateSubject())}>
                             <div className="grid sm:grid-cols-2 gap-x-5 gap-y-10 sm:gap-y-5 2xl:gap-50px w-full mb-10 sm:mb-6 xl:mb-8 3xl:mb-[38px]">
                                 <motion.div
                                     variants={moveUp(0.4)}

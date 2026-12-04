@@ -97,6 +97,12 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
     const tData = useApplyLang(data);
     const heroVideoSrc = (heroVideo === undefined ? tData.firstSection.video : heroVideo) || undefined;
     const heroPosterSrc = (heroVideo === undefined ? undefined : heroPoster) || undefined;
+    // hero subtitle lines: the admin breaks a line with Enter or a typed <br> / <br/> / </br> (turned into real breaks
+    // here, never rendered as HTML)
+    const heroSubTitleLines = String(tData.firstSection?.subTitle?.text || "")
+        .split(/\r?\n|<\/?br\s*\/?>/i)
+        .map((line) => line.trim())
+        .filter(Boolean);
     const tServiceData = useApplyLang(serviceData);
     const tProjectsData = useApplyLang(projectsData);
 
@@ -1897,8 +1903,14 @@ const SlideScrollThree = ({ data, serviceData, setActiveSection, indexToScroll, 
                                     className="flex flex-col lg:flex-row lg:items-center gap-[17px] lg:gap-2"
                                     ref={subtitleRef}
                                 >
-                                    <h4 className="text-[22px] lg:text-32 font-light leading-[2.05] lg:leading-[1.407] lg:max-w-[13ch]">
-                                        {tData.firstSection.subTitle.text}
+                                    {/* only the admin's line breaks (Enter or <br>) split the lines; a line wraps only when the
+                                        screen is too narrow for it (text-balance then splits that line evenly) */}
+                                    <h4 className="text-[22px] lg:text-32 font-light leading-[2.05] lg:leading-[1.407] text-balance">
+                                        {heroSubTitleLines.map((line, i) => (
+                                            <span key={i} className="block">
+                                                {line}
+                                            </span>
+                                        ))}
                                     </h4>
                                     <LangLink href={heroArrowLink}>
                                         <Image

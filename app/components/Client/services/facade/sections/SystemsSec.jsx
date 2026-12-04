@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import H2Title from "@/app/components/common/H2Title";
@@ -26,21 +26,70 @@ const SystemsSecContent = ({ t, items }) => {
     const isArabic = useIsPreferredLanguageArabic();
     const sectionRef = useRef(null);
     const [openIndex, setOpenIndex] = useState(0);
-    // while a row opens/closes (500ms) the rows move under a still mouse pointer; ignore hovers until it settles,
-    // otherwise the row that slides under the pointer would open too
-    const hoverLockUntil = useRef(0);
-    const openOnHover = (index, eventTime) => {
-        if (eventTime < hoverLockUntil.current || index === openIndex) return;
-        hoverLockUntil.current = eventTime + 600;
+    // same value as openIndex, readable from the hover timer below
+    const openIndexRef = useRef(0);
+    const openRow = (index) => {
+        openIndexRef.current = index;
         setOpenIndex(index);
     };
+
+    // ---------- desktop hover ----------
+    // A row opens when the mouse actually MOVES over it. While a row opens/closes (500ms) the rows resize, so another row
+    // can slide under a still pointer: that fires mouseenter but no real movement, so it is ignored (no chain reaction).
+    // While a row is still animating, the row the mouse moves onto is remembered and opened as soon as the animation ends.
+    // (Before, hovers during the animation were simply dropped: the pointer was already inside the row, no new mouseenter
+    // came, and the row under the mouse stayed closed - the "stuck" hover when moving back and forth.)
+    const HOVER_SETTLE_MS = 550;
+    const hoverLockUntil = useRef(0);
+    const pendingHover = useRef(null);
+    const hoverTimer = useRef(null);
+    const lastPointer = useRef(null);
+
+    // times are mouse event timeStamps (same clock as performance.now())
+    const applyPendingHover = (time) => {
+        const index = pendingHover.current;
+        pendingHover.current = null;
+        if (index === null || index === openIndexRef.current) return;
+        hoverLockUntil.current = time + HOVER_SETTLE_MS;
+        openRow(index);
+    };
+
+    const flushHover = (eventTime) => {
+        const wait = hoverLockUntil.current - eventTime;
+        if (wait <= 0) return applyPendingHover(eventTime);
+        // still animating: open the latest pending row when it ends (one timer at a time); the timer fires at hoverLockUntil
+        if (!hoverTimer.current) {
+            hoverTimer.current = setTimeout(() => {
+                hoverTimer.current = null;
+                applyPendingHover(hoverLockUntil.current);
+            }, wait);
+        }
+    };
+
+    const handleRowMouseMove = (index, e) => {
+        const last = lastPointer.current;
+        if (last && last.x === e.clientX && last.y === e.clientY) return; // the row moved, not the mouse
+        lastPointer.current = { x: e.clientX, y: e.clientY };
+        pendingHover.current = index;
+        flushHover(e.timeStamp);
+    };
+
+    // mouse left the list: forget a row that was waiting to open
+    const handleListMouseLeave = () => {
+        pendingHover.current = null;
+        lastPointer.current = null;
+    };
+
+    useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
     // click (mobile / touch): open the row, then once it has finished expanding (500ms) bring it to the top below the
     // header, but only if the opened row isn't already fully on screen
     const rowRefs = useRef([]);
-    // (no "already open" early return: a tap fires mouseenter first, so the hover handler has usually opened it already)
-    const openOnClick = (index) => {
-        setOpenIndex(index);
+    // (no "already open" early return: a tap fires mouse events first, so the hover handler has usually opened it already)
+    const openOnClick = (index, eventTime) => {
+        pendingHover.current = null;
+        hoverLockUntil.current = eventTime + HOVER_SETTLE_MS;
+        openRow(index);
         if (window.matchMedia("(min-width: 1024px)").matches) return; // desktop opens on hover, no scrolling there
         setTimeout(() => revealBelowHeader(rowRefs.current[index]), 520);
     };
@@ -85,7 +134,7 @@ const SystemsSecContent = ({ t, items }) => {
                     </motion.p>
                 )}
 
-                <div className="2xl:max-w-[92%] 3xl:max-w-[1345px] border-t border-black/20">
+                <div className="2xl:max-w-[92%] 3xl:max-w-[1345px] border-t border-black/20" onMouseLeave={handleListMouseLeave}>
                     {items.map((item, index) => {
                         const isOpen = openIndex === index;
 
@@ -100,12 +149,12 @@ const SystemsSecContent = ({ t, items }) => {
                                 className="border-b border-black/20"
                             >
                                 <div
-                                    className={`group grid lg:grid-cols-[1fr_2fr_auto] min-[1810px]:grid-cols-[minmax(521px,1fr)_2fr_auto] gap-x-6 py-3 md:py-4 2xl:py-[16px] cursor-pointer ${
+                                    className={`group grid lg:grid-cols-[1fr_2fr_auto] min-[1810px]:grid-cols-[minmax(521px,1fr)_2fr_auto] gap-x-6 py-3 md:py-4 2xl:py-[16px]  ${
                                         isOpen ? "items-start" : "items-center"
                                     }`}
-                                    onMouseEnter={(e) => openOnHover(index, e.timeStamp)}
+                                    onMouseMove={(e) => handleRowMouseMove(index, e)}
                                     // one item is always open: the first by default, then whichever was last hovered / clicked (stays open)
-                                    onClick={() => openOnClick(index)}
+                                    onClick={(e) => openOnClick(index, e.timeStamp)}
                                 >
                                     {/* title (+ arrow on mobile) */}
                                     <div className="flex justify-between items-center gap-4">

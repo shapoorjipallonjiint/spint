@@ -165,7 +165,7 @@ const QualityPractices = ({ data, bgColor = "", sectionSpacing = "" }) => {
                                         updateImage(index);
                                     }
                                 }}
-                                className="border-b border-black/20 last:border-b-0 py-4 lg:py-5 3xl:py-[15px] cursor-pointer"
+                                className="border-b border-black/20 last:border-b-0 py-4 lg:py-5 3xl:py-[15px]"
                             >
                                 {/* TITLE */}
                                 <div
