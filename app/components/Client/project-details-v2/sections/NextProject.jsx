@@ -18,9 +18,13 @@ import Image from "next/image";
 import useIsPreferredLanguageArabic from "@/lib/getPreferredLanguage";
 import { useApplyLang } from "@/lib/applyLang";
 import LangLink from "@/lib/LangLink";
+import { projectFilterParams } from "@/lib/projectFilters";
 
-const NextProject = ({ slug, title, thumbnail }) => {
+// filters: the listing filters this project was reached with; the link keeps them, so the next page's Next Project
+// stays within the same filtered results (none = the overall order)
+const NextProject = ({ slug, title, thumbnail, filters }) => {
     const isArabic = useIsPreferredLanguageArabic();
+    const filterParams = projectFilterParams(filters);
     const tTitle = useApplyLang(title);
     const isMobile = useMediaQuery({ maxWidth: 767 }); // < 768
     const isTablet = useMediaQuery({ minWidth: 768, maxWidth: 1023 }); // 768 - 1023
@@ -87,7 +91,7 @@ const NextProject = ({ slug, title, thumbnail }) => {
                 />
               </p> */}
                                 <H2Title titleText={tTitle} marginClass={"md:mb-3 lg:mb-[21px]"} maxW={"lg:max-w-[12ch]"} />
-                                <LangLink href={`/projects/${slug}`} className="w-fit">
+                                <LangLink href={`/projects/${slug}${filterParams ? `?${filterParams}` : ""}`} className="w-fit">
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         className={`cursor-pointer w-[35px] h-[35px] xl:w-[71px] xl:h-[71px] ${isArabic ? "-scale-x-100" : ""}`}

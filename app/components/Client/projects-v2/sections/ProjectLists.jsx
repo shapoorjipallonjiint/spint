@@ -12,6 +12,7 @@ import { useApplyLang } from "@/lib/applyLang";
 import { slugify } from "@/lib/slugify";
 import { orderKeyForCountry } from "@/lib/countryCodes";
 import { applyProjectOrder } from "@/lib/projectOrder";
+import { projectFilterParams } from "@/lib/projectFilters";
 import { useServiceVisibility } from "@/contexts/serviceVisibility";
 import ProjectCard from "./ProjectCard";
 import ProjectCardV2 from "./ProjectCardV2";
@@ -96,6 +97,14 @@ const ProjectLists = ({ sectorData, countryData, serviceData, data, visitorCount
     // the selected service's fixed slug (from its link), which the project page matches to open that service's tab
     const { serviceIdSlugs } = useServiceVisibility();
     const selectedServiceSlug = [...selectedService.ids].map((id) => serviceIdSlugs[id]).find(Boolean) || "";
+    // the active filters, carried to the project page so its "Next Project" stays within the filtered results
+    // (service also opens that service's tab there)
+    const projectQuery = projectFilterParams({
+        country: selectedCountry.slug,
+        service: selectedServiceSlug,
+        sector: selectedSector.slug,
+        status: selectedStatus.slug,
+    });
     const view = searchParams.get("view") === "list" ? "list" : "grid";
     const requestedPage = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
 
@@ -581,7 +590,7 @@ const ProjectLists = ({ sectorData, countryData, serviceData, data, visitorCount
                     }}
                 >
                     {currentItems.map((item) => (
-                        <Card key={item._id} item={item} variant="grid" isArabic={isArabic} revealDelay={cardRevealDelay} serviceSlug={selectedServiceSlug} />
+                        <Card key={item._id} item={item} variant="grid" isArabic={isArabic} revealDelay={cardRevealDelay} query={projectQuery} />
                     ))}
 
                     {currentItems.length === 0 && (
@@ -602,7 +611,7 @@ const ProjectLists = ({ sectorData, countryData, serviceData, data, visitorCount
                     }}
                 >
                     {currentItems.map((item) => (
-                        <Card key={item._id} item={item} variant="list" isArabic={isArabic} revealDelay={cardRevealDelay} serviceSlug={selectedServiceSlug} />
+                        <Card key={item._id} item={item} variant="list" isArabic={isArabic} revealDelay={cardRevealDelay} query={projectQuery} />
                     ))}
 
                     {currentItems.length === 0 && (

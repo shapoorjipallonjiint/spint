@@ -6,7 +6,8 @@ import InquireToday from "./sections/InquireToday";
 import NextProject from "./sections/NextProject";
 import DetailsTab from "./sections/DetailsTab";
 import { hasServiceContent } from "./serviceContent";
-const Index = ({ data, nextProject }) => {
+// nextFilters: the listing filters the Next Project link carries on (see lib/projectFilters)
+const Index = ({ data, nextProject, nextFilters }) => {
   return (
     <main>
       <Banner
@@ -27,6 +28,7 @@ const Index = ({ data, nextProject }) => {
         slug={nextProject?.slug}
         title={nextProject?.firstSection?.title}
         thumbnail={nextProject?.thumbnail}
+        filters={nextFilters}
       />
     </main>
   );
