@@ -126,29 +126,30 @@ const Certifications = ({ data }) => {
                     className="object-contain"
                   />
                 </motion.div>
-              </div>
 
-              {/* Navigation */}
-              {count > 1 && (
-                <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between px-4 pointer-events-none">
-                  <button
-                    type="button"
-                    onClick={prev}
-                    aria-label="Previous"
-                    className="pointer-events-auto w-12 h-12 bg-black/60 text-white rounded-full cursor-pointer"
-                  >
-                    ←
-                  </button>
-                  <button
-                    type="button"
-                    onClick={next}
-                    aria-label="Next"
-                    className="pointer-events-auto w-12 h-12 bg-black/60 text-white rounded-full cursor-pointer"
-                  >
-                    →
-                  </button>
-                </div>
-              )}
+                {/* Navigation: inside the certificate area (not the whole panel) so the arrows sit at the
+                    certificate's vertical centre instead of being pulled up by the header */}
+                {count > 1 && (
+                  <div className="absolute inset-0 flex items-center justify-between px-4 pointer-events-none">
+                    <button
+                      type="button"
+                      onClick={prev}
+                      aria-label="Previous"
+                      className="pointer-events-auto w-12 h-12 flex items-center justify-center bg-black/60 text-white rounded-full cursor-pointer"
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      onClick={next}
+                      aria-label="Next"
+                      className="pointer-events-auto w-12 h-12 flex items-center justify-center bg-black/60 text-white rounded-full cursor-pointer"
+                    >
+                      →
+                    </button>
+                  </div>
+                )}
+              </div>
             </motion.div>
           </motion.div>
         )}

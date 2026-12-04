@@ -11,8 +11,13 @@ import { getServiceMap } from "../../../../helpers/getServiceMap";
 import type { ProjectType } from "@/app/models/Project";
 import type { Types } from "mongoose";
 import ProjectOrder from "@/app/models/ProjectOrder";
-import { isValidOrderKey } from "@/lib/countryCodes";
+import { isValidOrderKey, orderKeyForCountry } from "@/lib/countryCodes";
 import { applyProjectOrder, type SavedProjectOrder } from "@/lib/projectOrder";
+import { readProjectFilters, type ProjectFilters } from "@/lib/projectFilters";
+import { slugify } from "@/lib/slugify";
+import { isKnownServiceSlug } from "@/lib/serviceRegistry";
+import { readHiddenServiceSlugs } from "@/lib/serviceVisibility";
+import { statusData } from "@/app/components/AdminProject/statusData";
 
 /* ================= TYPES ================= */
 
@@ -21,6 +26,7 @@ type LocationCity = {
   name?: string;
   name_ar?: string;
   code?: string;
+  showInProjectFilter?: boolean;
 };
 
 type HomeLean = {
@@ -183,18 +189,78 @@ const services =
       // "Next Project" follows the projects listing order: ?order=<country / AFRICA key> (the visitor's, sent by
       // the project page) puts that key's saved CMS order first, exactly like the /projects page; none = global order
       const orderKey = request.nextUrl.searchParams.get("order") || "";
-      const savedOrder = isValidOrderKey(orderKey)
-        ? await ProjectOrder.findOne({ key: orderKey }, { key: 1, projectIds: 1, _id: 0 }).lean<SavedProjectOrder>()
-        : null;
-      const sequence = applyProjectOrder(
-        visibleProjects,
-        savedOrder ? { key: savedOrder.key, projectIds: (savedOrder.projectIds || []).map(String) } : undefined,
-        (p) => p._id.toString(),
-        (p) => {
-          const locationId = p.secondSection?.location;
-          return typeof locationId === "string" ? locationMap.get(locationId)?.code : "";
+      const projectId = (p: ProjectItem) => p._id.toString();
+      const locationCode = (p: ProjectItem) => {
+        const locationId = p.secondSection?.location;
+        return typeof locationId === "string" ? locationMap.get(locationId)?.code : "";
+      };
+
+      // ----- listing filters the visitor came with (?country / service / sector / status, see lib/projectFilters) -----
+      // Same rules as the /projects listing (ProjectLists.jsx), so Next Project walks through exactly the projects
+      // the filtered listing shows. A filter the listing wouldn't offer is ignored, as the listing does.
+      const requested = readProjectFilters(request.nextUrl.searchParams);
+      const applied: ProjectFilters = {};
+      const matchers: ((p: ProjectItem) => boolean)[] = [];
+      // the filtered country's saved order is used when it has one (as on the listing), else the visitor's
+      let filterOrderKey = "";
+
+      if (requested.country) {
+        // countries shown in the listing's Country filter whose English name gives this slug
+        const countries = (home?.sixthSection?.cities || [])
+          .filter((c) => c.showInProjectFilter && c.name && slugify(c.name) === requested.country)
+          .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        if (countries.length) {
+          const ids = new Set(countries.map((c) => c._id.toString()));
+          matchers.push((p) => typeof p.secondSection?.location === "string" && ids.has(p.secondSection.location));
+          applied.country = requested.country;
+          filterOrderKey = orderKeyForCountry(countries.find((c) => c.code)?.code);
         }
-      );
+      }
+
+      if (requested.service && isKnownServiceSlug(requested.service)) {
+        // services hidden on the website aren't offered by the listing's Service filter
+        const hiddenServices = await readHiddenServiceSlugs();
+        if (!hiddenServices.includes(requested.service)) {
+          // the service is linked to the project and not hidden for this project
+          matchers.push((p) =>
+            (p.secondSection?.service || []).some(
+              (s) => !s?.hidden && serviceMap.get(String(s?.serviceId))?.slug === requested.service
+            )
+          );
+          applied.service = requested.service;
+        }
+      }
+
+      if (requested.sector) {
+        // sectors are populated ({ _id, name }); the listing's sector slug is the slug of the English name
+        matchers.push((p) =>
+          ((p.secondSection?.sector || []) as unknown as ({ name?: string } | null)[]).some(
+            (sector) => slugify(sector?.name) === requested.sector
+          )
+        );
+        applied.sector = requested.sector;
+      }
+
+      if (
+        requested.status &&
+        statusData.some((s) => s.name.toLowerCase() !== "nill" && slugify(s.name) === requested.status)
+      ) {
+        matchers.push((p) => slugify(p.secondSection?.status) === requested.status);
+        applied.status = requested.status;
+      }
+
+      // saved CMS orders: the visitor's, and the filtered country's (read only)
+      const orderKeys = [...new Set([orderKey, filterOrderKey])].filter(isValidOrderKey);
+      const savedOrders = orderKeys.length
+        ? await ProjectOrder.find({ key: { $in: orderKeys } }, { key: 1, projectIds: 1, _id: 0 }).lean<SavedProjectOrder[]>()
+        : [];
+      const savedOrderFor = (key: string) => {
+        const saved = key ? savedOrders.find((o) => o.key === key) : undefined;
+        return saved ? { key: saved.key, projectIds: (saved.projectIds || []).map(String) } : undefined;
+      };
+      const visitorOrder = savedOrderFor(orderKey);
+
+      const sequence = applyProjectOrder(visibleProjects, visitorOrder, projectId, locationCode);
 
       const index = sequence.findIndex(
         (p) => p.slug === slug
@@ -209,13 +275,33 @@ const services =
 
       const current = sequence[index];
       // next among the visible projects only, so a hidden project is never linked from the website
-      const nextProject =
+      let nextProject =
         sequence[index + 1] ?? sequence[0];
+      // filters the Next Project link carries on (only the ones actually used for it)
+      let nextFilters: ProjectFilters = {};
+
+      if (matchers.length) {
+        // the filtered listing's sequence, in the listing's order
+        const filtered = applyProjectOrder(
+          visibleProjects.filter((p) => matchers.every((matches) => matches(p))),
+          savedOrderFor(filterOrderKey) || visitorOrder,
+          projectId,
+          locationCode
+        );
+        const position = filtered.findIndex((p) => p.slug === slug);
+        // the next filtered project, back to the first filtered one after the last. When this project isn't in the
+        // filtered results, or is the only one, Next Project falls back to the overall order (above).
+        if (position !== -1 && filtered.length > 1) {
+          nextProject = filtered[position + 1] ?? filtered[0];
+          nextFilters = applied;
+        }
+      }
 
       return NextResponse.json(
         {
           data: mapProject(current),
           nextProject,
+          nextFilters,
           message: "Project fetched successfully",
         },
         { status: 200 }

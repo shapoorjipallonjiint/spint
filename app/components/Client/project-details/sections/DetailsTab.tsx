@@ -367,7 +367,7 @@ const DetailsTab = ({ defaultOpenTitle = "Electrical", data }: DetailsTabProps) 
                     setOpenSection(index);
                   }
                 }}
-                className={`group grid lg:grid-cols-[1.2fr_2.4fr_auto] gap-x-8 xl:gap-x-12 py-4 lg:py-6 xl:py-7 cursor-pointer border-b border-black/20 transition-all duration-300 ${isOpen ? "items-start" : "items-center"
+                className={`group grid lg:grid-cols-[1.2fr_2.4fr_auto] gap-x-8 xl:gap-x-12 py-4 lg:py-6 xl:py-7 cursor-pointer border-b border-black/20 max-lg:last:border-b-0 transition-all duration-300 ${isOpen ? "items-start" : "items-center"
                   }`}
               >
                 <div className="flex justify-between items-center text-start">

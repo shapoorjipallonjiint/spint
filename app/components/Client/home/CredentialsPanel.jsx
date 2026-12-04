@@ -57,13 +57,15 @@ const Cube = ({ value, label, row, showTop, showSide, meetsSideFace }) => (
         />
       )}
       <div
-        className="relative h-full flex flex-col items-center justify-center text-center text-white px-[5px] lg:px-[6%] rtl:-scale-x-100"
+        className="relative h-full flex flex-col items-center justify-center text-center text-white px-[6%] rtl:-scale-x-100"
         style={{ background: frontBg, boxShadow: innerStroke }}
       >
         <div>
           <p
-            // lg-2xl: sized from the cube width (--w) so long values ("500,000+") stay inside smaller cubes; 2xl+: 17px as designed
-            className="font-semibold text-[12px] md:text-[13px] lg:text-[length:min(17px,calc(var(--w)*0.16))] 2xl:text-[17px] leading-[12px] md:leading-[13px] lg:leading-[1.34] mb-[2px] lg:mb-[3px] group-hover:animate-[cube-value-bob_0.8s_ease-in-out_infinite]"
+            // sized from the cube width (--w) so long values ("500,000+") stay inside the cube instead of running into
+            // the next one: mobile up to 12px (narrow phones shrink it), lg-2xl up to 17px, 2xl+: 17px as designed.
+            // md (768-1023) cubes are always full size (122px), so 13px fits there.
+            className="font-semibold text-[length:min(12px,calc(var(--w)*0.16))] md:text-[13px] lg:text-[length:min(17px,calc(var(--w)*0.16))] 2xl:text-[17px] leading-none lg:leading-[1.34] mb-[2px] lg:mb-[3px] group-hover:animate-[cube-value-bob_0.8s_ease-in-out_infinite]"
           >
             {value}
           </p>
