@@ -1,6 +1,5 @@
 "use client";
-import { useMediaQuery } from "react-responsive";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -11,7 +10,6 @@ if (typeof window !== "undefined") {
 
 // Import your data
 import { nextpjt } from "../data";
-import { motion, useScroll, useTransform } from "framer-motion";
 import SplitTextAnimation from "../../../common/SplitTextAnimation";
 import H2Title from "../../../common/H2Title";
 import Image from "next/image";
@@ -26,20 +24,16 @@ const NextProject = ({ slug, title, thumbnail, filters }) => {
     const isArabic = useIsPreferredLanguageArabic();
     const filterParams = projectFilterParams(filters);
     const tTitle = useApplyLang(title);
-    const isMobile = useMediaQuery({ maxWidth: 767 }); // < 768
-    const isTablet = useMediaQuery({ minWidth: 768, maxWidth: 1023 }); // 768 - 1023
-    // how far the image drifts up as the section scrolls away (matches the extra height below the frame)
-    const imageDrift = isMobile ? 30 : isTablet ? 80 : 150;
     const imageContainerRef = useRef(null);
     const overlayRef = useRef(null);
 
-    const imageContainerRefTwo = useRef(null);
-    const { scrollYProgress: imageProgress } = useScroll({
-        target: imageContainerRefTwo,
-        offset: ["start end", "end start"],
-    });
-    // top of the image stays in view until the section is centred, then drifts up (object-top stays visible)
-    const imageY = useTransform(imageProgress, [0, 0.5, 1], [0, 0, -imageDrift]);
+    // The image takes its own shape at the full column width, so its height follows the image and it shows whole
+    // (wide, 16:9 and square thumbnails). Only portrait images are capped at a square (as tall as the column is wide)
+    // and cropped around their centre.
+    // Until the thumbnail has loaded, the shape most thumbnails have (1920 x 883) is used.
+    const [loadedImage, setLoadedImage] = useState(null);
+    const imageRatio = loadedImage?.src === thumbnail ? loadedImage.ratio : 1920 / 883;
+    const frameRatio = Math.max(imageRatio, 1);
 
     useEffect(() => {
         const container = imageContainerRef.current;
@@ -120,15 +114,22 @@ const NextProject = ({ slug, title, thumbnail, filters }) => {
                         </div>
                     </div>
                     <div ref={imageContainerRef} className="relative overflow-hidden">
-                        {/* Fixed-height frame; the image layer starts at the frame's top and is taller by the
-                            drift distance below, so the top of the image shows and it moves without gaps */}
-                        <div className="relative overflow-hidden h-[420px] lg:h-[480px] xl:h-[603px]" ref={imageContainerRefTwo}>
-                            <motion.div
-                                style={{ y: imageY }}
-                                className="absolute inset-x-0 top-0 -bottom-[30px] md:-bottom-[80px] lg:-bottom-[150px]"
-                            >
-                                <Image fill sizes="(min-width: 1024px) 50vw, 100vw" src={thumbnail} alt="" className="object-cover object-top" />
-                            </motion.div>
+                        {/* Frame in the image's own shape (portrait capped at square, see frameRatio) at the full
+                            column width; the image sits still in it (no scroll movement) */}
+                        <div className="relative overflow-hidden" style={{ aspectRatio: frameRatio }}>
+                            <Image
+                                fill
+                                sizes="(min-width: 1024px) 50vw, 100vw"
+                                src={thumbnail}
+                                alt=""
+                                className="object-cover"
+                                onLoad={(e) => {
+                                    const { naturalWidth, naturalHeight } = e.currentTarget;
+                                    if (naturalWidth && naturalHeight) {
+                                        setLoadedImage({ src: thumbnail, ratio: naturalWidth / naturalHeight });
+                                    }
+                                }}
+                            />
                         </div>
                         {/* Overlay that reveals from right to left */}
                         <div ref={overlayRef} className="absolute inset-0 bg-white" />
