@@ -1,6 +1,5 @@
 "use client";
-import { useMediaQuery } from "react-responsive";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -11,7 +10,6 @@ if (typeof window !== "undefined") {
 
 // Import your data
 import { nextpjt } from "../data";
-import { motion, useScroll, useTransform } from "framer-motion";
 import SplitTextAnimation from "../../../../components/common/SplitTextAnimation";
 import H2Title from "../../../../components/common/H2Title";
 import Image from "next/image";
@@ -26,19 +24,16 @@ const NextProject = ({ slug, title, thumbnail, filters }) => {
     const isArabic = useIsPreferredLanguageArabic();
     const filterParams = projectFilterParams(filters);
     const tTitle = useApplyLang(title);
-    const isMobile = useMediaQuery({ maxWidth: 767 }); // < 768
-    const isTablet = useMediaQuery({ minWidth: 768, maxWidth: 1023 }); // 768 - 1023
-    const imageOffset = isMobile ? [-30, 30] : isTablet ? [-80, 80] : [-150, 150];
     const imageContainerRef = useRef(null);
     const overlayRef = useRef(null);
-    const MotionImage = motion.create(Image);
 
-    const imageContainerRefTwo = useRef(null);
-    const { scrollYProgress: imageProgress } = useScroll({
-        target: imageContainerRefTwo,
-        offset: ["start end", "end start"],
-    });
-    const imageY = useTransform(imageProgress, [0, 1], imageOffset);
+    // The image takes its own shape at the full column width, so its height follows the image and it shows whole
+    // (wide, 16:9 and square thumbnails). Only portrait images are capped at a square (as tall as the column is wide)
+    // and cropped around their centre.
+    // Until the thumbnail has loaded, the shape most thumbnails have (1920 x 883) is used.
+    const [loadedImage, setLoadedImage] = useState(null);
+    const imageRatio = loadedImage?.src === thumbnail ? loadedImage.ratio : 1920 / 883;
+    const frameRatio = Math.max(imageRatio, 1);
 
     useEffect(() => {
         const container = imageContainerRef.current;
@@ -119,14 +114,21 @@ const NextProject = ({ slug, title, thumbnail, filters }) => {
                         </div>
                     </div>
                     <div ref={imageContainerRef} className="relative overflow-hidden">
-                        <div className="relative overflow-hidden" ref={imageContainerRefTwo}>
-                            <MotionImage
-                                width={1000}
-                                height={800}
-                                style={{ y: imageY }}
+                        {/* Frame in the image's own shape (portrait capped at square, see frameRatio) at the full
+                            column width; the image sits still in it (no scroll movement) */}
+                        <div className="relative overflow-hidden" style={{ aspectRatio: frameRatio }}>
+                            <Image
+                                fill
+                                sizes="(min-width: 1024px) 50vw, 100vw"
                                 src={thumbnail}
                                 alt=""
-                                className="img-fluid"
+                                className="object-cover"
+                                onLoad={(e) => {
+                                    const { naturalWidth, naturalHeight } = e.currentTarget;
+                                    if (naturalWidth && naturalHeight) {
+                                        setLoadedImage({ src: thumbnail, ratio: naturalWidth / naturalHeight });
+                                    }
+                                }}
                             />
                         </div>
                         {/* Overlay that reveals from right to left */}
