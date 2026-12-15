@@ -102,9 +102,11 @@ import { moveUp } from "@/app/components/motionVarients";
 import Image from "next/image";
 import useIsPreferredLanguageArabic from "@/lib/getPreferredLanguage";
 
-// noPointer: normal arrow cursor instead of the hand on the rows (rows still open on hover / click)
+// noPointer: normal arrow cursor instead of the hand on the rows (rows still open on hover / click), and the text
+// cursor over the text itself (title, description, content); the spans cover only the text, not the empty space
 const AccordionStyle1 = ({ accData, noPointer = false }) => {
     const isArabic = useIsPreferredLanguageArabic();
+    const textCursor = noPointer ? "cursor-text" : undefined;
     const [openIndex, setOpenIndex] = useState(1);
     const contentRefs = useRef([]);
 
@@ -152,7 +154,7 @@ const AccordionStyle1 = ({ accData, noPointer = false }) => {
                     >
                         <div className="flex-1">
                             <h3 className="text-24 xl:text-24 3xl:text-32 leading-[1.3125] font-normal text-gray-900">
-                                {item.title}
+                                <span className={textCursor}>{item.title}</span>
                             </h3>
 
                             {item.description && openIndex === index && (
@@ -162,7 +164,7 @@ const AccordionStyle1 = ({ accData, noPointer = false }) => {
                                     transition={{ duration: 0.55, ease: [0.25, 0.1, 0.25, 1] }}
                                     className="text-19 leading-[1.52] text-paragraph mt-1 2xl:mt-[15px]"
                                 >
-                                    {item.description}
+                                    <span className={textCursor}>{item.description}</span>
                                 </motion.p>
                             )}
                         </div>
@@ -212,7 +214,7 @@ const AccordionStyle1 = ({ accData, noPointer = false }) => {
                                         animate="show"
                                         className="text-19 text-paragraph font-light leading-[1.52] max-w-5xl"
                                     >
-                                        {item.content}
+                                        <span className={textCursor}>{item.content}</span>
                                     </motion.p>
                                 </div>
                             </motion.div>

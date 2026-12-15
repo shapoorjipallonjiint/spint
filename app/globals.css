@@ -1849,11 +1849,18 @@ body::-webkit-scrollbar {
   --rows: 4;
   --gap: 0.8px;
   --diag: 1px;
-  /* fronts + 0.2401 side; never bigger than with the original 5 columns, so fewer columns don't blow the cubes up */
+  /* room kept free under the cubes for the home page's mobile "next" arrow (HeaderTw: a 35px square, 45px from md,
+     28px above the screen bottom) + the cube shadow (6.5px) + ~10px clearance */
+  --arrow-room: 80px;
+  /* fronts + 0.2401 side; never bigger than with the original 5 columns, so fewer columns don't blow the cubes up.
+     Last term: on short screens the tallest column (its fronts: 0.9386 w each) must end --arrow-room above the screen
+     bottom; --cubes-top = where the cubes start in the panel (measured by CredentialsPanel; until then no limit).
+     That limit never takes the cubes below 48px (very short screens, e.g. a phone held sideways), so the texts fit */
   --w: min(
     122px,
     calc((100cqw - (var(--cols) - 1) * var(--gap)) / (var(--cols) + 0.2401)),
-    calc((100cqw - 4 * var(--gap)) / 5.2401)
+    calc((100cqw - 4 * var(--gap)) / 5.2401),
+    max(48px, calc((100dvh - var(--cubes-top, -100000px) - var(--arrow-room)) / (var(--rows) * 0.9386)))
   );
   --h: calc(var(--w) * 0.9386); /* 64.1 / 68.29 */
   --dx: calc(var(--w) * 0.2401); /* dy x tan(42deg): top face leans 42deg (Figma side 20.45 leaned ~48deg) */
@@ -1861,6 +1868,12 @@ body::-webkit-scrollbar {
   --top-skew: skewX(-42deg); /* atan(dx / dy) */
   --side-skew: skewY(-48deg); /* atan(dy / dx) */
   --top-shift: calc(var(--gap) * 1.9004 - var(--diag) * 1.3456);
+}
+
+@media (min-width: 768px) {
+  .cred-cubes {
+    --arrow-room: 90px; /* the arrow is 45px from md */
+  }
 }
 
 @media (min-width: 1024px) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { toCubeColumns } from "@/lib/credentialsCubes";
 
 
@@ -63,9 +64,9 @@ const Cube = ({ value, label, row, showTop, showSide, meetsSideFace }) => (
         <div>
           <p
             // sized from the cube width (--w) so long values ("500,000+") stay inside the cube instead of running into
-            // the next one: mobile up to 12px (narrow phones shrink it), lg-2xl up to 17px, 2xl+: 17px as designed.
-            // md (768-1023) cubes are always full size (122px), so 13px fits there.
-            className="font-semibold text-[length:min(12px,calc(var(--w)*0.16))] md:text-[13px] lg:text-[length:min(17px,calc(var(--w)*0.16))] 2xl:text-[17px] leading-none lg:leading-[1.34] mb-[2px] lg:mb-[3px] group-hover:animate-[cube-value-bob_0.8s_ease-in-out_infinite]"
+            // the next one: mobile up to 12px (narrow phones shrink it), md up to 13px (full-size 122px cubes; short
+            // screens shrink the cubes, see --w), lg-2xl up to 17px, 2xl+: 17px as designed.
+            className="font-semibold text-[length:min(12px,calc(var(--w)*0.16))] md:text-[length:min(13px,calc(var(--w)*0.16))] lg:text-[length:min(17px,calc(var(--w)*0.16))] 2xl:text-[17px] leading-none lg:leading-[1.34] mb-[2px] lg:mb-[3px] group-hover:animate-[cube-value-bob_0.8s_ease-in-out_infinite]"
           >
             {value}
           </p>
@@ -84,6 +85,22 @@ const CredentialsPanel = ({ cubesRef, data }) => {
   // columns from admin (cubes fill each column bottom to top); older data keeps the original layout
   const columns = toCubeColumns(data?.cubes, data?.columns);
   const rows = Math.max(1, ...columns.map((column) => column.length));
+
+  // mobile: where the cubes start in the panel (below the title and description, which wrap differently per screen
+  // and text). The cube size uses it to end the staircase above the home page's "next" arrow on short screens
+  // (--cubes-top in globals.css .cred-cubes). Re-measured whenever the panel resizes (rotation, text wrapping, fonts).
+  const cubesBoxRef = useRef(null);
+  const [cubesTop, setCubesTop] = useState(null);
+  useEffect(() => {
+    const box = cubesBoxRef.current;
+    const panel = box?.offsetParent;
+    if (!box || !panel) return;
+    // a ResizeObserver also reports once as soon as it starts observing, which gives the first measurement
+    const observer = new ResizeObserver(() => setCubesTop(box.offsetTop));
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
+
   return (
   <div className="relative lg:h-full flex flex-col bg-f5f5 pt-[92px] px-4 lg:pt-[12dvh] lg:pb-[8dvh] 3xl:pb-[87px] lg:ps-[calc(4vw+125px+32px)] xl:ps-[calc(5vw+125px+40px)] 2xl:ps-[calc(5vw+125px+50px)] 3xl:ps-[calc(7.814vw+133px+50px)] lg:pe-8 xl:pe-10 2xl:pe-[50px]">
     <h2 data-cred-intro className="text-primary font-light leading-[36px] lg:leading-[1.0833333] text-[26px] lg:text-34 xl:text-48 3xl:text-60 mb-[10px] lg:mb-3 xl:mb-4">
@@ -105,9 +122,11 @@ const CredentialsPanel = ({ cubesRef, data }) => {
     />
 
     <div
+      ref={cubesBoxRef}
       className="cred-cubes @container mt-[calc(25px_+_min(122px,_(100vw_-_35.2px)_/_5.2401)_*_0.2667)] lg:mt-auto relative [container-type:inline-size] [--cubes-h:9999px] lg:[--cubes-h:calc(80dvh-180px)]"
-      // cube size is worked out from the number of columns (width) and the tallest column (height)
-      style={{ "--cols": columns.length, "--rows": rows }}
+      // cube size is worked out from the number of columns (width) and the tallest column (height);
+      // --cubes-top: mobile only, see cubesTop above
+      style={{ "--cols": columns.length, "--rows": rows, "--cubes-top": cubesTop == null ? undefined : `${cubesTop}px` }}
     >
       {/* desktop only: blurred shadow under the cubes: 763x39 at 3xl (74.7% of the column), pinned to the column's
                 end edge (pulled out through the panel's end padding) and overlapping the cube bottoms by 10px */}
